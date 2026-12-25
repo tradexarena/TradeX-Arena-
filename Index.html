@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tradex Arena — Tap, Learn & Earn</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070B14',
+            slateCard: '#111827',
+            gold: {
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#EAB308',
+              600: '#CA8A04',
+            },
+            cyanGlow: '#06B6D4',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top center, #0f172a 0%, #070b14 60%, #04070d 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .glass-gold {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.16) 0%, rgba(17, 24, 39, 0.85) 100%);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    /* 3D Golden Coin styling */
+    .coin-outer {
+      position: relative;
+      width: min(70vw, 270px);
+      height: min(70vw, 270px);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, #fef08a 0%, #facc15 35%, #ca8a04 75%, #854d0e 100%);
+      box-shadow:
+        0 0 45px rgba(250, 204, 21, 0.28),
+        0 18px 36px rgba(0, 0, 0, 0.65),
+        inset 0 6px 14px rgba(255, 255, 255, 0.55),
+        inset 0 -10px 18px rgba(113, 63, 18, 0.75);
+      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.08s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .coin-outer:active,
+    .coin-outer.is-tapping {
+      transform: scale(0.93);
+      box-shadow:
+        0 0 65px rgba(250, 204, 21, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.75),
+        inset 0 4px 12px rgba(255, 255, 255, 0.4),
+        inset 0 -8px 16px rgba(113, 63, 18, 0.85);
+    }
+
+    .coin-inner {
+      width: 82%;
+      height: 82%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fde047 0%, #eab308 52%, #a16207 100%);
+      border: 3px solid rgba(254, 249, 195, 0.45);
+      box-shadow:
+        inset 0 4px 10px rgba(113, 63, 18, 0.55),
+        0 2px 6px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Ambient pulse ring around coin */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.45; }
+      70% { transform: scale(1.1); opacity: 0.08; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+
+    .coin-halo {
+      animation: pulseRing 2.8s ease-out infinite;
+    }
+
+    /* Floating +1 tap animation */
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -145%) scale(1.25);
+      }
+    }
+
+    .float-plus {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 1.55rem;
+      color: #fef08a;
+      text-shadow: 0 2px 12px rgba(234, 179, 8, 0.85), 0 0 2px #000;
+      animation: floatUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 60;
+    }
+
+    /* Tab fade transition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-panel {
+      animation: fadeIn 0.24s ease-out;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+  <!-- App Shell (Mobile-first centered frame on desktop) -->
+  <div class="relative w-full max-w-md min-h-screen flex flex-col pb-24 px-4 pt-4">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-500 to-cyan-500 p-[2px] shadow-lg shadow-amber-500/20">
+          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-black text-sm tracking-tight text-yellow-400">
+            TA
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight text-white leading-none">Tradex Arena</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Beta
+            </span>
+          </div>
+          <p id="rank-badge" class="text-xs font-medium text-amber-300 mt-0.5 flex items-center gap-1">
+            Bronze Trader
+          </p>
+        </div>
+      </div>
+
+      <!-- Profit/Hour pill -->
+      <div class="glass rounded-xl px-3 py-1.5 text-right">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Profit / Hour</p>
+        <p class="text-xs font-bold text-cyan-300 flex items-center justify-end gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          +<span id="pph-value">250</span> $TRX
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- ==================== TAB 1: TAP (HOME) ==================== -->
+      <section id="tab-tap" class="tab-panel flex flex-col flex-1">
+        <!-- Balance Display -->
+        <div class="text-center mt-1 mb-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Total Balance</p>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 text-slate-950 font-black text-xs shadow-md shadow-amber-500/30">
+              T
+            </span>
+            <span id="balance-display" class="text-4xl font-black tracking-tight text-white tabular-nums">
+              0
+            </span>
+            <span class="text-sm font-bold text-amber-300 mt-2">$TRX</span>
+          </div>
+          <!-- Level Progress Bar -->
+          <div class="mt-3 max-w-[260px] mx-auto">
+            <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
+              <span id="level-label">Lv. 1</span>
+              <span id="next-rank-label">Next: Silver Analyst</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
+              <div id="rank-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-cyan-400 transition-all duration-300" style="width: 5%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Airdrop / Check-in Banner -->
+        <button
+          id="open-streak-btn"
+          type="button"
+          class="glass-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 mb-5 hover:brightness-110 active:scale-[0.98] transition text-left"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-white leading-tight">Daily Airdrop Check-In</p>
+              <p id="streak-banner-sub" class="text-xs text-amber-200/90 mt-0.5">Claim Day 1 reward • 7-Day Streak</p>
+            </div>
+          </div>
+          <span id="streak-banner-pill" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0">
+            CLAIM
+          </span>
+        </button>
+
+        <!-- Interactive 3D Coin Centerpiece -->
+        <div class="flex-1 flex flex-col items-center justify-center my-2 relative">
+          <div class="relative flex items-center justify-center">
+            <!-- Animated Halo -->
+            <div class="coin-halo absolute w-64 h-64 rounded-full border border-amber-400/40 pointer-events-none"></div>
+            <div class="coin-outer flex items-center justify-center" id="tap-coin" role="button" aria-label="Tap Tradex Arena Coin">
+              <div class="coin-inner flex flex-col items-center justify-center">
+                <!-- Stylized TA Emblem SVG -->
+                <svg class="w-20 h-20 text-slate-950 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+                  <path d="M11 19H35L31 26H25V48H17V26H7L11 19Z" fill="currentColor" opacity="0.92"/>
+                  <path d="M44 19L56 48H48L45.5 41.5H36.5L34 48H26.5L39 19H44ZM41 28.5L38.5 35.5H43.5L41 28.5Z" fill="currentColor" opacity="0.92"/>
+                </svg>
+                <span class="text-[10px] font-black tracking-[0.18em] text-amber-950 uppercase mt-1">
+                  TRADEX ARENA
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium mt-5">Tap the coin to mine <span class="text-amber-300 font-semibold">$TRX</span> points</p>
+        </div>
+
+        <!-- Energy Bar Footer -->
+        <div class="glass rounded-2xl p-3.5 mt-auto">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5 text-sm font-bold text-white">
+              <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+              </svg>
+              <span id="energy-display" class="tabular-nums">1000</span>
+              <span class="text-slate-400 font-medium text-xs">/ 1000</span>
+            </div>
+            <span class="text-[11px] font-semibold text-cyan-300">⚡ +3 / sec regen</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-slate-700/70">
+            <div id="energy-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-cyan-400 transition-all duration-150" style="width: 100%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: QUIZ (LEARN-TO-EARN) ==================== -->
+      <section id="tab-quiz" class="tab-panel hidden flex-col gap-3.5">
+        <div class="glass rounded-2xl p-4 border-l-4 border-l-cyan-400">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Daily Trading Quiz</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Learn-to-Earn • <span class="text-amber-300 font-semibold">+500 $TRX</span> per right answer</p>
+            </div>
+            <span id="quiz-progress-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">
+              0 / 3
+            </span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="flex flex-col gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: TASKS (MISSIONS) ==================== -->
+      <section id="tab-tasks" class="tab-panel hidden flex-col gap-3.5">
+        <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400">
+          <h2 class="text-lg font-extrabold text-white">Missions & Rewards</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Complete ecosystem tasks to boost your $TRX airdrop allocation.</p>
+        </div>
+
+        <div id="tasks-container" class="flex flex-col gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: FRIENDS (REFERRALS) ==================== -->
+      <section id="tab-friends" class="tab-panel hidden flex-col gap-3.5">
+        <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400">
+          <h2 class="text-lg font-extrabold text-white">Invite Friends & Earn</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Build a global trading community and unlock milestone bonuses.</p>
+        </div>
+
+        <!-- Referral Stats Row -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Invited Friends</p>
+            <p id="friends-count" class="text-2xl font-black text-white mt-1 tabular-nums">3</p>
+            <p class="text-[11px] text-cyan-300 mt-0.5">+5,000 each</p>
+          </div>
+          <div class="glass rounded-2xl p-3.5">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Referral Earned</p>
+            <p id="friends-earned" class="text-2xl font-black text-amber-300 mt-1 tabular-nums">15,000</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">$TRX bonus</p>
+          </div>
+        </div>
+
+        <!-- Invite Link Card -->
+        <div class="glass-gold rounded-2xl p-4">
+          <p class="text-xs font-bold text-amber-200 uppercase tracking-wider mb-2">Your Unique Invite Link</p>
+          <div class="flex items-center gap-2 bg-slate-950/70 rounded-xl p-2 border border-slate-700/70">
+            <input
+              id="ref-link-input"
+              type="text"
+              readonly
+              value="https://t.me/TradexArenaBot?start=ref_TA8492"
+              class="bg-transparent text-xs text-slate-200 font-mono flex-1 outline-none truncate px-1"
+            />
+            <button
+              id="copy-ref-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold text-xs transition shrink-0"
+            >
+              Copy
+            </button>
+          </div>
+          <div class="mt-3 flex gap-2">
+            <button
+              id="sim-invite-btn"
+              type="button"
+              class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-xs active:scale-95 transition"
+            >
+              + Simulate Friend Join (+5,000)
+            </button>
+          </div>
+        </div>
+
+        <!-- Milestone Bonuses -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-white mb-3">Referral Milestones</h3>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div>
+                <p class="text-sm font-bold text-white">Invite 1 Friend</p>
+                <p class="text-xs text-amber-300 font-semibold">+5,000 $TRX</p>
+              </div>
+              <span id="milestone-1-status" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Unlocked
+              </span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div>
+                <p class="text-sm font-bold text-white">Invite 5 Friends</p>
+                <p class="text-xs text-amber-300 font-semibold">+25,000 $TRX</p>
+              </div>
+              <button
+                id="claim-milestone-5-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700"
+                disabled
+              >
+                3 / 5
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 px-4 pb-3 pt-2 bg-gradient-to-t from-obsidian via-obsidian/95 to-transparent">
+      <div class="glass rounded-2xl p-1.5 grid grid-cols-4 gap-1 shadow-2xl shadow-black/70">
+        <button type="button" data-tab="tap" class="nav-btn active-nav flex flex-col items-center justify-center py-2 rounded-xl transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Tap</span>
+        </button>
+
+        <button type="button" data-tab="quiz" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span class="text-[11px] font-bold">Quiz</span>
+        </button>
+
+        <button type="button" data-tab="tasks" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="text-[11px] font-bold">Tasks</span>
+        </button>
+
+        <button type="button" data-tab="friends" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[11px] font-bold">Friends</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 7-Day Streak Modal -->
+  <div id="streak-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 border border-amber-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">7-Day Airdrop Streak</h3>
+          <p class="text-xs text-slate-400">Check in daily to multiply your rewards</p>
+        </div>
+        <button id="close-streak-btn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div id="streak-grid" class="grid grid-cols-4 gap-2 mb-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button
+        id="claim-streak-btn"
+        type="button"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-[0.98] transition"
+      >
+        Claim Today's Reward
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification (No alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2 rounded-xl bg-slate-900 border border-cyan-400/50 text-white text-xs font-bold shadow-xl flex items-center gap-2">
+      <span id="toast-text">Notification</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tradex_arena_tma_state_v1';
+      const MAX_ENERGY = 1000;
+      const ENERGY_REGEN_PER_SEC = 3;
+
+      const RANKS = [
+        { name: 'Bronze Trader', min: 0, level: 1 },
+        { name: 'Silver Analyst', min: 5000, level: 2 },
+        { name: 'Gold Strategist', min: 20000, level: 3 },
+        { name: 'Diamond Market Maker', min: 50000, level: 4 },
+        { name: 'Platinum Whale', min: 100000, level: 5 },
+      ];
+
+      const STREAK_REWARDS = [500, 1000, 1500, 2500, 3500, 5000, 10000];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: 'q1',
+          topic: 'Support & Resistance',
+          question: 'What happens when price breaks cleanly above a strong resistance level with high volume?',
+          options: [
+            'It always crashes immediately to zero',
+            'Old resistance often flips into new support',
+            'Trading volume stops updating',
+          ],
+          correct: 1,
+          tip: 'In technical analysis, a broken resistance level frequently becomes a support zone on retests.',
+        },
+        {
+          id: 'q2',
+          topic: 'Risk Management',
+          question: 'Why do disciplined traders use a Stop-Loss order on leveraged trades?',
+          options: [
+            'To guarantee 100% winning trades',
+            'To automatically cap potential loss on a trade',
+            'To increase exchange trading fees',
+          ],
+          correct: 1,
+          tip: 'Protecting capital matters most. Many traders risk only 1–2% of their portfolio per trade.',
+        },
+        {
+          id: 'q3',
+          topic: 'Market Cap vs Supply',
+          question: 'How is a cryptocurrency’s Market Cap calculated?',
+          options: [
+            'Current Price × Circulating Supply',
+            'Total Supply ÷ Daily Volume',
+            'All-Time High × Number of Holders',
+          ],
+          correct: 0,
+          tip: 'A low coin price does not mean a coin is “cheap”—always compare Market Cap and supply.',
+        },
+      ];
+
+      const TASKS_DATA = [
+        { id: 'tg', title: 'Join Telegram Channel', desc: 'Get daily signals & airdrop updates', reward: 1000, icon: 'TG' },
+        { id: 'x', title: 'Follow Tradex Arena on X', desc: 'Stay updated with global announcements', reward: 1000, icon: 'X' },
+        { id: 'wallet', title: 'Connect TON Wallet', desc: 'Prepare for future $TRX airdrop claim', reward: 2500, icon: 'TON' },
+        { id: 'quiz_done', title: 'Complete Daily Quiz', desc: 'Answer at least 1 quiz question correctly', reward: 500, icon: 'QZ' },
+      ];
+
+      const defaultState = {
+        balance: 0,
+        energy: MAX_ENERGY,
+        pph: 250,
+        streakDay: 0, // 0..7 claimed count
+        lastStreakDate: null,
+        quizAnswered: {}, // { q1: { chosen: 1, correct: true } }
+        claimedTasks: {}, // { tg: true }
+        friendsCount: 3,
+        milestone5Claimed: false,
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return { ...defaultState, ...parsed };
+        } catch (err) {
+          return { ...defaultState };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function formatNum(num) {
+        return Math.floor(num).toLocaleString('en-US');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        const text = document.getElementById('toast-text');
+        text.textContent = msg;
+        inner.className = `px-4 py-2 rounded-xl bg-slate-900 border text-white text-xs font-bold shadow-xl flex items-center gap-2 ${
+          isError ? 'border-rose-400/60 text-rose-200' : 'border-cyan-400/60 text-cyan-100'
+        }`;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2300);
+      }
+
+      function getCurrentRank() {
+        let current = RANKS[0];
+        let next = RANKS[1];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (state.balance >= RANKS[i].min) {
+            current = RANKS[i];
+            next = RANKS[i + 1] || null;
+          }
+        }
+        return { current, next };
+      }
+
+      function renderHeaderAndTap() {
+        document.getElementById('balance-display').textContent = formatNum(state.balance);
+        document.getElementById('pph-value').textContent = formatNum(state.pph);
+        document.getElementById('energy-display').textContent = Math.floor(state.energy);
+        document.getElementById('energy-bar').style.width = `${Math.max(0, Math.min(100, (state.energy / MAX_ENERGY) * 100))}%`;
+
+        const { current, next } = getCurrentRank();
+        document.getElementById('rank-badge').textContent = current.name;
+        document.getElementById('level-label').textContent = `Lv. ${current.level}`;
+
+        if (next) {
+          document.getElementById('next-rank-label').textContent = `Next: ${next.name}`;
+          const pct = ((state.balance - current.min) / (next.min - current.min)) * 100;
+          document.getElementById('rank-progress-bar').style.width = `${Math.max(4, Math.min(100, pct))}%`;
+        } else {
+          document.getElementById('next-rank-label').textContent = 'Max Rank!';
+          document.getElementById('rank-progress-bar').style.width = '100%';
+        }
+
+        const alreadyClaimedToday = state.lastStreakDate === todayStr();
+        const nextDayIdx = state.streakDay % 7;
+        document.getElementById('streak-banner-sub').textContent = alreadyClaimedToday
+          ? `Day ${state.streakDay} claimed • Come back tomorrow!`
+          : `Claim Day ${nextDayIdx + 1}: +${formatNum(STREAK_REWARDS[nextDayIdx])} $TRX`;
+        const pill = document.getElementById('streak-banner-pill');
+        if (alreadyClaimedToday) {
+          pill.textContent = 'DONE';
+          pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-extrabold text-xs shrink-0';
+        } else {
+          pill.textContent = 'CLAIM';
+          pill.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0';
+        }
+      }
+
+      function spawnFloatPlus(x, y, text = '+1') {
+        const el = document.createElement('div');
+        el.className = 'float-plus';
+        el.textContent = text;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+      }
+
+      const coinEl = document.getElementById('tap-coin');
+      function handleCoinTap(clientX, clientY) {
+        if (state.energy < 1) {
+          showToast('Energy depleted! Regenerating...', true);
+          return;
+        }
+        state.balance += 1;
+        state.energy = Math.max(0, state.energy - 1);
+        saveState();
+        renderHeaderAndTap();
+
+        coinEl.classList.add('is-tapping');
+        setTimeout(() => coinEl.classList.remove('is-tapping'), 85);
+
+        const rect = coinEl.getBoundingClientRect();
+        const x = clientX || rect.left + rect.width / 2;
+        const y = clientY || rect.top + rect.height / 2;
+        spawnFloatPlus(x, y, '+1');
+      }
+
+      coinEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleCoinTap(e.clientX, e.clientY);
+      });
+
+      // Regenerate energy smoothly every second
+      setInterval(() => {
+        if (state.energy < MAX_ENERGY) {
+          state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_REGEN_PER_SEC);
+          saveState();
+          renderHeaderAndTap();
+        }
+      }, 1000);
+
+      // Quiz Rendering
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+        let correctCount = 0;
+
+        QUIZ_QUESTIONS.forEach((q, idx) => {
+          const ans = state.quizAnswered[q.id];
+          if (ans && ans.correct) correctCount++;
+
+          const card = document.createElement('div');
+          card.className = 'glass rounded-2xl p-4';
+
+          let optionsHtml = '';
+          q.options.forEach((opt, optIdx) => {
+            let btnClass = 'bg-slate-900/80 border-slate-700/70 text-slate-200 hover:border-cyan-400/50';
+            if (ans) {
+              if (optIdx === q.correct) {
+                btnClass = 'bg-emerald-500/20 border-emerald-400 text-emerald-200';
+              } else if (optIdx === ans.chosen && !ans.correct) {
+                btnClass = 'bg-rose-500/20 border-rose-400 text-rose-200';
+              } else {
+                btnClass = 'bg-slate-900/40 border-slate-800 text-slate-500';
+              }
+            }
+            optionsHtml += `
+              <button
+                type="button"
+                data-qid="${q.id}"
+                data-opt="${optIdx}"
+                ${ans ? 'disabled' : ''}
+                class="quiz-opt w-full text-left px-3 py-2.5 rounded-xl border text-xs font-medium transition ${btnClass}"
+              >
+                ${opt}
+              </button>
+            `;
+          });
+
+          let feedbackHtml = '';
+          if (ans) {
+            if (ans.correct) {
+              feedbackHtml = `<p class="mt-2.5 text-xs font-semibold text-emerald-300">✓ Correct! +500 $TRX awarded.</p>`;
+            } else {
+              feedbackHtml = `<p class="mt-2.5 text-xs text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg p-2">💡 Tip: ${q.tip}</p>`;
+            }
+          }
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">${q.topic}</span>
+              <span class="text-[10px] text-slate-500 font-semibold">Q${idx + 1}</span>
+            </div>
+            <p class="text-sm font-bold text-white mb-3 leading-snug">${q.question}</p>
+            <div class="flex flex-col gap-2">${optionsHtml}</div>
+            ${feedbackHtml}
+          `;
+          container.appendChild(card);
+        });
+
+        document.getElementById('quiz-progress-badge').textContent = `${correctCount} / ${QUIZ_QUESTIONS.length}`;
+
+        container.querySelectorAll('.quiz-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-qid');
+            const opt = Number(btn.getAttribute('data-opt'));
+            const q = QUIZ_QUESTIONS.find((item) => item.id === qid);
+            if (!q || state.quizAnswered[qid]) return;
+
+            const isCorrect = opt === q.correct;
+            state.quizAnswered[qid] = { chosen: opt, correct: isCorrect };
+            if (isCorrect) {
+              state.balance += 500;
+              showToast('Correct! +500 $TRX earned');
+            } else {
+              showToast('Not quite — check the learning tip!', true);
+            }
+            saveState();
+            renderHeaderAndTap();
+            renderQuiz();
+            renderTasks();
+          });
+        });
+      }
+
+      // Tasks Rendering
+      function renderTasks() {
+        const container = document.getElementById('tasks-container');
+        container.innerHTML = '';
+
+        const hasCorrectQuiz = Object.values(state.quizAnswered).some((a) => a.correct);
+
+        TASKS_DATA.forEach((task) => {
+          const claimed = Boolean(state.claimedTasks[task.id]);
+          const isLockedQuiz = task.id === 'quiz_done' && !hasCorrectQuiz && !claimed;
+
+          const row = document.createElement('div');
+          row.className = 'glass rounded-2xl p-3.5 flex items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center font-black text-xs text-amber-300 shrink-0">
+                ${task.icon}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-white truncate">${task.title}</p>
+                <p class="text-[11px] text-slate-400 truncate">${task.desc}</p>
+                <p class="text-xs font-bold text-amber-300 mt-0.5">+${formatNum(task.reward)} $TRX</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-task-id="${task.id}"
+              ${claimed || isLockedQuiz ? 'disabled' : ''}
+              class="task-claim-btn px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 transition ${
+                claimed
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : isLockedQuiz
+                  ? 'bg-slate-800 text-slate-500 border border-slate-700'
+                  : 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 active:scale-95'
+              }"
+            >
+              ${claimed ? 'Claimed' : isLockedQuiz ? 'Do Quiz' : task.id === 'wallet' ? 'Connect' : 'Claim'}
+            </button>
+          `;
+          container.appendChild(row);
+        });
+
+        container.querySelectorAll('.task-claim-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-task-id');
+            const task = TASKS_DATA.find((t) => t.id === id);
+            if (!task || state.claimedTasks[id]) return;
+
+            state.claimedTasks[id] = true;
+            state.balance += task.reward;
+            if (id === 'wallet') {
+              showToast('TON Wallet connected (Demo) • +2,500 $TRX');
+            } else {
+              showToast(`${task.title} • +${formatNum(task.reward)} $TRX`);
+            }
+            saveState();
+            renderHeaderAndTap();
+            renderTasks();
+          });
+        });
+      }
+
+      // Referrals Rendering
+      function renderFriends() {
+        document.getElementById('friends-count').textContent = state.friendsCount;
+        document.getElementById('friends-earned').textContent = formatNum(state.friendsCount * 5000 + (state.milestone5Claimed ? 25000 : 0));
+
+        const m5Btn = document.getElementById('claim-milestone-5-btn');
+        if (state.milestone5Claimed) {
+          m5Btn.textContent = 'Claimed';
+          m5Btn.disabled = true;
+          m5Btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        } else if (state.friendsCount >= 5) {
+          m5Btn.textContent = 'Claim +25k';
+          m5Btn.disabled = false;
+          m5Btn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 active:scale-95 transition';
+        } else {
+          m5Btn.textContent = `${state.friendsCount} / 5`;
+          m5Btn.disabled = true;
+          m5Btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
+        }
+      }
+
+      document.getElementById('copy-ref-btn').addEventListener('click', () => {
+        const input = document.getElementById('ref-link-input');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast('Invite link copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy link', true);
+        }
+      });
+
+      document.getElementById('sim-invite-btn').addEventListener('click', () => {
+        state.friendsCount += 1;
+        state.balance += 5000;
+        saveState();
+        renderHeaderAndTap();
+        renderFriends();
+        showToast('New friend joined! +5,000 $TRX');
+      });
+
+      document.getElementById('claim-milestone-5-btn').addEventListener('click', () => {
+        if (state.friendsCount >= 5 && !state.milestone5Claimed) {
+          state.milestone5Claimed = true;
+          state.balance += 25000;
+          saveState();
+          renderHeaderAndTap();
+          renderFriends();
+          showToast('Milestone unlocked! +25,000 $TRX');
+        }
+      });
+
+      // 7-Day Streak Modal
+      const streakModal = document.getElementById('streak-modal');
+      function renderStreakModal() {
+        const grid = document.getElementById('streak-grid');
+        grid.innerHTML = '';
+        const claimedToday = state.lastStreakDate === todayStr();
+
+        STREAK_REWARDS.forEach((reward, idx) => {
+          const isClaimed = idx < state.streakDay;
+          const isCurrent = !claimedToday && idx === state.streakDay % 7;
+
+          const card = document.createElement('div');
+          card.className = `rounded-xl p-2 text-center border ${
+            isClaimed
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+              : isCurrent
+              ? 'bg-amber-400/20 border-amber-400 text-amber-200'
+              : 'bg-slate-900/70 border-slate-800 text-slate-400'
+          } ${idx === 6 ? 'col-span-2' : ''}`;
+          card.innerHTML = `
+            <p class="text-[10px] font-bold uppercase">Day ${idx + 1}</p>
+            <p class="text-xs font-extrabold mt-1">${isClaimed ? '✓' : '+' + formatNum(reward)}</p>
+          `;
+          grid.appendChild(card);
+        });
+
+        const claimBtn = document.getElementById('claim-streak-btn');
+        if (claimedToday) {
+          claimBtn.textContent = 'Already Claimed Today';
+          claimBtn.disabled = true;
+          claimBtn.className = 'w-full py-3 rounded-xl bg-slate-800 text-slate-400 font-bold text-sm';
+        } else {
+          const nextReward = STREAK_REWARDS[state.streakDay % 7];
+          claimBtn.textContent = `Claim +${formatNum(nextReward)} $TRX`;
+          claimBtn.disabled = false;
+          claimBtn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-[0.98] transition';
+        }
+      }
+
+      document.getElementById('open-streak-btn').addEventListener('click', () => {
+        renderStreakModal();
+        streakModal.classList.remove('hidden');
+        streakModal.classList.add('flex');
+      });
+
+      document.getElementById('close-streak-btn').addEventListener('click', () => {
+        streakModal.classList.add('hidden');
+        streakModal.classList.remove('flex');
+      });
+
+      document.getElementById('claim-streak-btn').addEventListener('click', () => {
+        if (state.lastStreakDate === todayStr()) return;
+        const reward = STREAK_REWARDS[state.streakDay % 7];
+        state.balance += reward;
+        state.streakDay = Math.min(7, state.streakDay + 1);
+        state.lastStreakDate = todayStr();
+        saveState();
+        renderHeaderAndTap();
+        renderStreakModal();
+        showToast(`Daily Airdrop claimed! +${formatNum(reward)} $TRX`);
+      });
+
+      // Bottom Tab Navigation
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        tabPanels.forEach((p) => {
+          if (p.id === `tab-${tabName}`) {
+            p.classList.remove('hidden');
+            p.classList.add('flex');
+          } else {
+            p.classList.add('hidden');
+            p.classList.remove('flex');
+          }
+        });
+
+        navBtns.forEach((b) => {
+          if (b.getAttribute('data-tab') === tabName) {
+            b.className = 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/30 transition';
+          } else {
+            b.className = 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition';
+          }
+        });
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Initial Render
+      switchTab('tap');
+      renderHeaderAndTap();
+      renderQuiz();
+      renderTasks();
+      renderFriends();
+    })();
+  </script>
+</body>
+</html>
