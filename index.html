@@ -636,8 +636,7 @@
         claimBtn.textContent = state.streakClaimedToday ? 'Already Claimed Today' : "Claim Today's Reward";
       }
 
-      // Coin 3D flip toggle + tap mining
-      const coinBtn = document.getElementById('txCoin');
+            const coinBtn = document.getElementById('txCoin');
       if (coinBtn) {
         coinBtn.addEventListener('click', (e) => {
           if (state.energy < TAP_REWARD) {
@@ -649,4 +648,135 @@
           coinBtn.classList.toggle('is-flipped', isFlipped);
 
           state.energy = Math.max(0, state.energy - TAP_REWARD);
-          state
+          state.balance += TAP_REWARD;
+          saveState();
+          renderHeaderAndTap();
+
+          const x = e.clientX || window.innerWidth / 2;
+          const y = e.clientY || window.innerHeight / 2;
+          spawnFloat(x, y, `+${TAP_REWARD}`);
+
+          window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
+        });
+      }
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      function switchTab(tabName) {
+        tabPanels.forEach((p) => {
+          const show = p.id === `tab-${tabName}`;
+          p.classList.toggle('hidden', !show);
+          p.classList.toggle('flex', show);
+        });
+        navBtns.forEach((b) => {
+          b.classList.toggle('active-nav', b.getAttribute('data-tab') === tabName);
+        });
+      }
+      navBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+
+      document.getElementById('quiz-container').addEventListener('click', (e) => {
+        const optBtn = e.target.closest('.quiz-opt');
+        if (!optBtn) return;
+        const q = QUIZZES.find((item) => item.id === optBtn.dataset.qid);
+        if (!q || state.answeredQuiz[q.id]) return;
+        const chosen = Number(optBtn.dataset.idx);
+        state.answeredQuiz[q.id] = true;
+        if (chosen === q.answer) {
+          state.balance += 500;
+          showToast('Correct! +500 $TRX');
+          window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+        } else {
+          showToast('Not quite — try next question!');
+        }
+        saveState();
+        renderHeaderAndTap();
+        renderQuiz();
+      });
+
+      document.getElementById('tasks-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('.task-btn');
+        if (!btn) return;
+        const task = TASKS.find((item) => item.id === btn.dataset.tid);
+        if (!task || state.claimedTasks[task.id]) return;
+        state.claimedTasks[task.id] = true;
+        state.balance += task.reward;
+        showToast(`Claimed +${formatNum(task.reward)} $TRX`);
+        saveState();
+        renderHeaderAndTap();
+        renderTasks();
+      });
+
+      document.getElementById('copy-ref-btn').addEventListener('click', async () => {
+        const input = document.getElementById('ref-link-input');
+        try {
+          await navigator.clipboard.writeText(input.value);
+          showToast('Invite link copied!');
+        } catch {
+          input.select();
+          document.execCommand('copy');
+          showToast('Invite link copied!');
+        }
+      });
+
+      document.getElementById('sim-invite-btn').addEventListener('click', () => {
+        state.friendsCount += 1;
+        state.friendsEarned += 5000;
+        state.balance += 5000;
+        showToast('Friend joined! +5,000 $TRX');
+        saveState();
+        renderHeaderAndTap();
+        renderFriends();
+      });
+
+      document.getElementById('claim-milestone-5-btn').addEventListener('click', () => {
+        if (state.friendsCount >= 5 && !state.milestone5Claimed) {
+          state.milestone5Claimed = true;
+          state.balance += 25000;
+          showToast('Milestone unlocked! +25,000 $TRX');
+          saveState();
+          renderHeaderAndTap();
+          renderFriends();
+        }
+      });
+
+      const streakModal = document.getElementById('streak-modal');
+      document.getElementById('open-streak-btn').addEventListener('click', () => {
+        renderStreakModal();
+        streakModal.classList.remove('hidden');
+        streakModal.classList.add('flex');
+      });
+      document.getElementById('close-streak-btn').addEventListener('click', () => {
+        streakModal.classList.add('hidden');
+        streakModal.classList.remove('flex');
+      });
+      document.getElementById('claim-streak-btn').addEventListener('click', () => {
+        if (state.streakClaimedToday || state.streakDay >= 7) return;
+        const reward = STREAK_REWARDS[state.streakDay];
+        state.streakDay += 1;
+        state.streakClaimedToday = true;
+        state.balance += reward;
+        showToast(`Streak claimed! +${formatNum(reward)} $TRX`);
+        saveState();
+        renderHeaderAndTap();
+        renderStreakModal();
+      });
+
+      setInterval(() => {
+        if (state.energy < MAX_ENERGY) {
+          state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_REGEN_PER_SEC);
+          renderHeaderAndTap();
+        }
+      }, 1000);
+
+      window.Telegram?.WebApp?.ready?.();
+      window.Telegram?.WebApp?.expand?.();
+
+      switchTab('tap');
+      renderHeaderAndTap();
+      renderQuiz();
+      renderTasks();
+      renderFriends();
+    })();
+  </script>
+</body>
+</html>
