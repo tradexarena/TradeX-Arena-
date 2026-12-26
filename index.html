@@ -291,9 +291,19 @@
 
       <!-- TAB 3: TASKS -->
       <section id="tab-tasks" class="tab-panel hidden flex-col gap-3.5">
-        <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400">
-          <h2 class="text-lg font-extrabold text-white">Missions &amp; Rewards</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Complete ecosystem tasks to boost your $TX airdrop allocation.</p>
+        <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400 flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Missions &amp; Rewards</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Open, complete the watch/visit timer, confirm follow/subscribe, then claim $TX.</p>
+          </div>
+          <a
+            href="https://www.tradexarena.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-[11px] font-bold shrink-0"
+          >
+            Hub
+          </a>
         </div>
         <div id="tasks-container" class="flex flex-col gap-2.5"></div>
       </section>
@@ -429,11 +439,17 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'tradex_arena_tma_state_v1';
+      const STORAGE_KEY = 'tradex_arena_tma_state_v2';
       const MAX_ENERGY = 1000;
       const ENERGY_REGEN_PER_SEC = 3;
       const TAP_REWARD = 1;
       const STREAK_REWARDS = [500, 1000, 1500, 2500, 4000, 6000, 10000];
+
+      // مستقبل میں Cloudflare Worker لائیو ہونے پر workerUrl بھریں
+      const VERIFICATION_CONFIG = {
+        workerUrl: '', // مثلاً 'https://tradex-arena-verifier.YOUR-SUBDOMAIN.workers.dev'
+        hubUrl: 'https://www.tradexarena.com',
+      };
 
       const RANKS = [
         { name: 'Bronze Trader', min: 0, next: 5000, nextName: 'Silver Analyst' },
@@ -464,9 +480,71 @@
       ];
 
       const TASKS = [
-        { id: 't1', title: 'Join Tradex Arena Telegram', reward: 2000 },
-        { id: 't2', title: 'Follow @TradeXArena on X', reward: 2000 },
-        { id: 't3', title: 'Share Invite Link Once', reward: 1500 },
+        {
+          id: 'yt_sub',
+          title: 'Subscribe on YouTube & Watch Latest Video',
+          reward: 2500,
+          minSeconds: 35,
+          verifyMode: 'paid_oauth_api',
+          url: 'https://www.youtube.com/@TradeXArena',
+          verifyLabel: 'I subscribed & watched the video',
+        },
+        {
+          id: 'x_follow',
+          title: 'Follow on X (Twitter)',
+          reward: 1500,
+          minSeconds: 12,
+          verifyMode: 'paid_api_or_audit',
+          url: 'https://x.com/TradeXArena',
+          verifyLabel: 'I clicked Follow on X',
+        },
+        {
+          id: 'fb_follow',
+          title: 'Follow on Facebook',
+          reward: 1500,
+          minSeconds: 12,
+          verifyMode: 'paid_api_or_audit',
+          url: 'https://www.facebook.com/profile.php?id=61597838709157',
+          verifyLabel: 'I clicked Follow on Facebook',
+        },
+        {
+          id: 'tg_channel',
+          title: 'Join Telegram Channel',
+          reward: 2000,
+          minSeconds: 10,
+          verifyMode: 'native_bot_api',
+          chatId: '@tradexArenaofficial',
+          url: 'https://t.me/tradexArenaofficial',
+          verifyLabel: 'I joined the Telegram Channel',
+        },
+        {
+          id: 'tg_chat',
+          title: 'Join Telegram Chat / Community',
+          reward: 2000,
+          minSeconds: 10,
+          verifyMode: 'native_bot_api',
+          chatId: '-100XXXXXXXXXX', // پرائیویٹ گروپ کا اصلی -100 ID بعد میں ڈالیں
+          url: 'https://t.me/+Uv0Gnl9cTYM4MTI0',
+          verifyLabel: 'I joined the Telegram Chat',
+        },
+        {
+          id: 'tt_follow',
+          title: 'Follow on TikTok',
+          reward: 1500,
+          minSeconds: 15,
+          verifyMode: 'paid_api_or_audit',
+          url: 'https://www.tiktok.com/@tradex.arena',
+          verifyLabel: 'I clicked Follow on TikTok',
+        },
+        {
+          id: 'ig_follow',
+          title: 'Follow on Instagram',
+          reward: 1500,
+          minSeconds: 15,
+          verifyMode: 'paid_api_or_audit',
+          url: 'https://www.instagram.com/tradexarenaofficial',
+          verifyLabel: 'I clicked Follow on Instagram',
+        },
       ];
 
       const defaultState = {
@@ -477,6 +555,9 @@
         streakClaimedToday: false,
         answeredQuiz: {},
         claimedTasks: {},
+        openedTasks: {},
+        verifiedTasks: {},
+        taskLogs: [],
         friendsCount: 3,
         friendsEarned: 15000,
         milestone5Claimed: false,
@@ -492,7 +573,38 @@
       }
 
       let state = loadState();
+      state.openedTasks = state.openedTasks || {};
+      state.verifiedTasks = state.verifiedTasks || {};
+      state.taskLogs = state.taskLogs || [];
       let isFlipped = false;
+
+      // Web Audio API "tick" sound on coin tap
+      let audioCtx = null;
+      function playTapTick() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(950, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch {}
+      }
 
       function saveState() {
         try {
@@ -515,7 +627,7 @@
         showToast._t = setTimeout(() => {
           toast.classList.remove('opacity-100');
           toast.classList.add('opacity-0');
-        }, 1800);
+        }, 2100);
       }
 
       function spawnFloat(x, y, label) {
@@ -526,6 +638,39 @@
         el.style.top = y + 'px';
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 780);
+      }
+
+      function openSocialUrl(url) {
+        const tg = window.Telegram?.WebApp;
+        const isTelegramLink = /^https?:\/\/(t\.me|telegram\.me)\//i.test(url);
+        if (isTelegramLink && tg?.openTelegramLink) {
+          tg.openTelegramLink(url);
+        } else if (tg?.openLink) {
+          tg.openLink(url);
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      }
+
+      function getElapsedSeconds(taskId) {
+        const openedAt = state.openedTasks[taskId];
+        if (!openedAt) return 0;
+        return Math.floor((Date.now() - openedAt) / 1000);
+      }
+
+      function recordTaskEvent(taskId, event, extra = {}) {
+        const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+        state.taskLogs.push({
+          taskId,
+          event,
+          elapsedSec: getElapsedSeconds(taskId),
+          userId: tgUser?.id || 'guest',
+          username: tgUser?.username || '',
+          at: new Date().toISOString(),
+          ...extra,
+        });
+        if (state.taskLogs.length > 200) state.taskLogs.shift();
+        saveState();
       }
 
       function renderHeaderAndTap() {
@@ -580,20 +725,74 @@
         const container = document.getElementById('tasks-container');
         container.innerHTML = TASKS.map((t) => {
           const claimed = !!state.claimedTasks[t.id];
+          const openedAt = state.openedTasks[t.id];
+          const elapsed = getElapsedSeconds(t.id);
+          const timerDone = !!openedAt && elapsed >= t.minSeconds;
+          const verified = !!state.verifiedTasks[t.id];
+          const canClaim = !claimed && openedAt && timerDone && verified;
+          const remaining = Math.max(0, t.minSeconds - elapsed);
+
+          const modeBadge =
+            t.verifyMode === 'native_bot_api'
+              ? 'Bot API Ready'
+              : t.verifyMode === 'paid_oauth_api'
+                ? 'OAuth/API Ready'
+                : 'Audit Timer';
+
+          const statusText = claimed
+            ? 'Claimed & Logged'
+            : !openedAt
+              ? `Step 1: Open (${t.minSeconds}s check)`
+              : !timerDone
+                ? `Step 2: Stay/Watch — ${remaining}s left`
+                : !verified
+                  ? 'Step 3: Check Subscribe/Follow box'
+                  : 'Ready to Claim';
+
           return `
-            <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p class="text-sm font-bold text-white">${t.title}</p>
-                <p class="text-xs text-amber-300 font-semibold">+${formatNum(t.reward)} $TX</p>
+            <div class="glass rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-sm font-bold text-white leading-snug">${t.title}</p>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 text-[10px] font-semibold">${modeBadge}</span>
+                  </div>
+                  <p class="text-xs text-amber-300 font-semibold mt-0.5">+${formatNum(t.reward)} $TX</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${statusText}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-action="open"
+                    data-tid="${t.id}"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-100 border border-slate-700 hover:border-cyan-400/50 transition"
+                  >${openedAt ? 'Re-open' : 'Open'}</button>
+                  <button
+                    type="button"
+                    data-action="claim"
+                    data-tid="${t.id}"
+                    ${canClaim ? '' : 'disabled'}
+                    class="task-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                      claimed
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : canClaim
+                          ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                          : 'bg-slate-800/60 text-slate-500 border border-slate-800 cursor-not-allowed'
+                    }"
+                  >${claimed ? 'Claimed' : 'Claim'}</button>
+                </div>
               </div>
-              <button
-                type="button"
-                data-tid="${t.id}"
-                ${claimed ? 'disabled' : ''}
-                class="task-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                  claimed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                }"
-              >${claimed ? 'Claimed' : 'Claim'}</button>
+
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none pt-1 border-t border-slate-800/80">
+                <input
+                  type="checkbox"
+                  data-tid="${t.id}"
+                  class="task-verify-checkbox rounded accent-amber-400"
+                  ${verified ? 'checked' : ''}
+                  ${claimed || !timerDone ? 'disabled' : ''}
+                />
+                <span>${t.verifyLabel}</span>
+              </label>
             </div>
           `;
         }).join('');
@@ -636,7 +835,27 @@
         claimBtn.textContent = state.streakClaimedToday ? 'Already Claimed Today' : "Claim Today's Reward";
       }
 
-            const coinBtn = document.getElementById('txCoin');
+      async function verifyClaimWithWorkerIfConfigured(task) {
+        if (!VERIFICATION_CONFIG.workerUrl) return null;
+        const tg = window.Telegram?.WebApp;
+        const res = await fetch(`${VERIFICATION_CONFIG.workerUrl}/claim-task`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            initData: tg?.initData || '',
+            taskId: task.id,
+            openedAt: state.openedTasks[task.id] || 0,
+            proofNote: `verified_checkbox:${task.id}`,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Server verification failed');
+        }
+        return data;
+      }
+
+      const coinBtn = document.getElementById('txCoin');
       if (coinBtn) {
         coinBtn.addEventListener('click', (e) => {
           if (state.energy < TAP_REWARD) {
@@ -644,6 +863,7 @@
             return;
           }
 
+          playTapTick();
           isFlipped = !isFlipped;
           coinBtn.classList.toggle('is-flipped', isFlipped);
 
@@ -693,17 +913,74 @@
         renderQuiz();
       });
 
-      document.getElementById('tasks-container').addEventListener('click', (e) => {
-        const btn = e.target.closest('.task-btn');
-        if (!btn) return;
-        const task = TASKS.find((item) => item.id === btn.dataset.tid);
-        if (!task || state.claimedTasks[task.id]) return;
-        state.claimedTasks[task.id] = true;
-        state.balance += task.reward;
-        showToast(`Claimed +${formatNum(task.reward)} $TX`);
-        saveState();
-        renderHeaderAndTap();
+      const tasksContainer = document.getElementById('tasks-container');
+
+      tasksContainer.addEventListener('change', (e) => {
+        const cb = e.target.closest('.task-verify-checkbox');
+        if (!cb) return;
+        const tid = cb.dataset.tid;
+        const task = TASKS.find((item) => item.id === tid);
+        if (!task || state.claimedTasks[tid]) return;
+
+        if (!state.openedTasks[tid] || getElapsedSeconds(tid) < task.minSeconds) {
+          cb.checked = false;
+          showToast(`Complete ${task.minSeconds}s visit/watch first!`);
+          return;
+        }
+
+        state.verifiedTasks[tid] = cb.checked;
+        recordTaskEvent(tid, 'checkbox_confirmed', { checked: cb.checked });
         renderTasks();
+      });
+
+      tasksContainer.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const task = TASKS.find((item) => item.id === btn.dataset.tid);
+        if (!task) return;
+
+        if (btn.dataset.action === 'open') {
+          if (!state.openedTasks[task.id]) {
+            state.openedTasks[task.id] = Date.now();
+          }
+          recordTaskEvent(task.id, 'opened_link');
+          openSocialUrl(task.url);
+          renderTasks();
+          return;
+        }
+
+        if (btn.dataset.action === 'claim') {
+          const elapsed = getElapsedSeconds(task.id);
+          if (state.claimedTasks[task.id]) return;
+          if (!state.openedTasks[task.id] || elapsed < task.minSeconds || !state.verifiedTasks[task.id]) {
+            showToast('Open link, wait for timer, and check confirm box!');
+            return;
+          }
+
+          btn.disabled = true;
+          try {
+            const serverData = await verifyClaimWithWorkerIfConfigured(task);
+            state.claimedTasks[task.id] = true;
+            if (serverData && typeof serverData.balance === 'number') {
+              state.balance = serverData.balance;
+            } else {
+              state.balance += task.reward;
+            }
+            recordTaskEvent(task.id, 'claimed_reward', {
+              reward: task.reward,
+              serverVerified: !!serverData,
+            });
+            saveState();
+            renderHeaderAndTap();
+            renderTasks();
+            showToast(`Claimed +${formatNum(task.reward)} $TX`);
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+          } catch (err) {
+            btn.disabled = false;
+            showToast(err.message || 'Verification failed');
+          }
+        }
       });
 
       document.getElementById('copy-ref-btn').addEventListener('click', async () => {
@@ -765,6 +1042,9 @@
         if (state.energy < MAX_ENERGY) {
           state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_REGEN_PER_SEC);
           renderHeaderAndTap();
+        }
+        if (document.getElementById('tasks-container')) {
+          renderTasks();
         }
       }, 1000);
 
