@@ -61,54 +61,48 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    /* 3D Golden Coin styling */
-    .coin-outer {
-      position: relative;
-      width: min(70vw, 270px);
-      height: min(70vw, 270px);
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 25%, #fef08a 0%, #facc15 35%, #ca8a04 75%, #854d0e 100%);
-      box-shadow:
-        0 0 45px rgba(250, 204, 21, 0.28),
-        0 18px 36px rgba(0, 0, 0, 0.65),
-        inset 0 6px 14px rgba(255, 255, 255, 0.55),
-        inset 0 -10px 18px rgba(113, 63, 18, 0.75);
-      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.08s ease;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
+ 
+.coin-scene {
+  width: min(70vw, 270px);
+  height: min(70vw, 270px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1000px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.coin-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.coin-scene.is-flipped .coin-card {
+  transform: rotateY(180deg);
+}
+.coin-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.coin-back {
+  transform: rotateY(180deg);
+}
+.coin-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-    .coin-outer:active,
-    .coin-outer.is-tapping {
-      transform: scale(0.93);
-      box-shadow:
-        0 0 65px rgba(250, 204, 21, 0.45),
-        0 8px 18px rgba(0, 0, 0, 0.75),
-        inset 0 4px 12px rgba(255, 255, 255, 0.4),
-        inset 0 -8px 16px rgba(113, 63, 18, 0.85);
-    }
 
-    .coin-inner {
-      width: 82%;
-      height: 82%;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 35% 30%, #fde047 0%, #eab308 52%, #a16207 100%);
-      border: 3px solid rgba(254, 249, 195, 0.45);
-      box-shadow:
-        inset 0 4px 10px rgba(113, 63, 18, 0.55),
-        0 2px 6px rgba(255, 255, 255, 0.2);
-    }
-
-    /* Ambient pulse ring around coin */
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.45; }
-      70% { transform: scale(1.1); opacity: 0.08; }
-      100% { transform: scale(1.14); opacity: 0; }
-    }
-
-    .coin-halo {
-      animation: pulseRing 2.8s ease-out infinite;
-    }
+    
 
     /* Floating +1 tap animation */
     @keyframes floatUp {
@@ -242,24 +236,17 @@
           </span>
         </button>
 
-        <!-- Interactive 3D Coin Centerpiece -->
-        <div class="flex-1 flex flex-col items-center justify-center my-2 relative">
-          <div class="relative flex items-center justify-center">
-            <!-- Animated Halo -->
-            <div class="coin-halo absolute w-64 h-64 rounded-full border border-amber-400/40 pointer-events-none"></div>
-            <div class="coin-outer flex items-center justify-center" id="tap-coin" role="button" aria-label="Tap Tradex Arena Coin">
-              <div class="coin-inner flex flex-col items-center justify-center">
-                <!-- Stylized TA Emblem SVG -->
-                <svg class="w-20 h-20 text-slate-950 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
-                  <path d="M11 19H35L31 26H25V48H17V26H7L11 19Z" fill="currentColor" opacity="0.92"/>
-                  <path d="M44 19L56 48H48L45.5 41.5H36.5L34 48H26.5L39 19H44ZM41 28.5L38.5 35.5H43.5L41 28.5Z" fill="currentColor" opacity="0.92"/>
-                </svg>
-                <span class="text-[10px] font-black tracking-[0.18em] text-amber-950 uppercase mt-1">
-                  TRADEX ARENA
-                </span>
-              </div>
-            </div>
-          </div>
+        <button class="coin-scene" id="txCoin" type="button" aria-label="Flip TradeX Arena coin">
+  <div class="coin-card">
+    <div class="coin-face coin-front">
+      <img src="./coin-front.png" alt="TradeX Arena $TX Coin">
+    </div>
+    <div class="coin-face coin-back">
+      <img src="./coin-back.png" alt="TradeX Arena TX Arrow Coin">
+    </div>
+  </div>
+</button>
+
           <p class="text-[11px] text-slate-400 font-medium mt-5">Tap the coin to mine <span class="text-amber-300 font-semibold">$TRX</span> points</p>
         </div>
 
@@ -969,7 +956,19 @@
       renderQuiz();
       renderTasks();
       renderFriends();
-    })();
+    })();  
+    // Coin 3D flip toggle
+  const coinBtn = document.getElementById('txCoin');
+  let isFlipped = false;
+
+  if (coinBtn) {
+    coinBtn.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      coinBtn.classList.toggle('is-flipped', isFlipped);
+      window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
+    });
+                        }
+    
   </script>
 </body>
 </html>
