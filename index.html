@@ -279,7 +279,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-lg font-extrabold text-white">Daily Trading Quiz</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Learn-to-Earn • <span class="text-amber-300 font-semibold">+500 $TRX</span> per right answer</p>
+              <p class="text-xs text-slate-400 mt-0.5">Learn-to-Earn • <span class="text-amber-300 font-semibold">+500 $TX</span> per right answer</p>
             </div>
             <span id="quiz-progress-badge" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">
               0 / 3
@@ -293,7 +293,7 @@
       <section id="tab-tasks" class="tab-panel hidden flex-col gap-3.5">
         <div class="glass rounded-2xl p-4 border-l-4 border-l-amber-400">
           <h2 class="text-lg font-extrabold text-white">Missions &amp; Rewards</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Complete ecosystem tasks to boost your $TRX airdrop allocation.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Complete ecosystem tasks to boost your $TX airdrop allocation.</p>
         </div>
         <div id="tasks-container" class="flex flex-col gap-2.5"></div>
       </section>
@@ -314,7 +314,7 @@
           <div class="glass rounded-2xl p-3.5">
             <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Referral Earned</p>
             <p id="friends-earned" class="text-2xl font-black text-amber-300 mt-1 tabular-nums">15,000</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">$TRX bonus</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">$TX bonus</p>
           </div>
         </div>
 
@@ -353,7 +353,7 @@
             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
               <div>
                 <p class="text-sm font-bold text-white">Invite 1 Friend</p>
-                <p class="text-xs text-amber-300 font-semibold">+5,000 $TRX</p>
+                <p class="text-xs text-amber-300 font-semibold">+5,000 $TX</p>
               </div>
               <span id="milestone-1-status" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 Unlocked
@@ -362,7 +362,7 @@
             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
               <div>
                 <p class="text-sm font-bold text-white">Invite 5 Friends</p>
-                <p class="text-xs text-amber-300 font-semibold">+25,000 $TRX</p>
+                <p class="text-xs text-amber-300 font-semibold">+25,000 $TX</p>
               </div>
               <button
                 id="claim-milestone-5-btn"
@@ -584,7 +584,7 @@
             <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
               <div>
                 <p class="text-sm font-bold text-white">${t.title}</p>
-                <p class="text-xs text-amber-300 font-semibold">+${formatNum(t.reward)} $TRX</p>
+                <p class="text-xs text-amber-300 font-semibold">+${formatNum(t.reward)} $TX</p>
               </div>
               <button
                 type="button"
@@ -683,7 +683,7 @@
         state.answeredQuiz[q.id] = true;
         if (chosen === q.answer) {
           state.balance += 500;
-          showToast('Correct! +500 $TRX');
+          showToast('Correct! +500 $TX');
           window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
         } else {
           showToast('Not quite — try next question!');
@@ -700,7 +700,7 @@
         if (!task || state.claimedTasks[task.id]) return;
         state.claimedTasks[task.id] = true;
         state.balance += task.reward;
-        showToast(`Claimed +${formatNum(task.reward)} $TRX`);
+        showToast(`Claimed +${formatNum(task.reward)} $TX`);
         saveState();
         renderHeaderAndTap();
         renderTasks();
@@ -722,7 +722,7 @@
         state.friendsCount += 1;
         state.friendsEarned += 5000;
         state.balance += 5000;
-        showToast('Friend joined! +5,000 $TRX');
+        showToast('Friend joined! +5,000 $TX');
         saveState();
         renderHeaderAndTap();
         renderFriends();
@@ -732,7 +732,7 @@
         if (state.friendsCount >= 5 && !state.milestone5Claimed) {
           state.milestone5Claimed = true;
           state.balance += 25000;
-          showToast('Milestone unlocked! +25,000 $TRX');
+          showToast('Milestone unlocked! +25,000 $TX');
           saveState();
           renderHeaderAndTap();
           renderFriends();
@@ -755,7 +755,7 @@
         state.streakDay += 1;
         state.streakClaimedToday = true;
         state.balance += reward;
-        showToast(`Streak claimed! +${formatNum(reward)} $TRX`);
+        showToast(`Streak claimed! +${formatNum(reward)} $TX`);
         saveState();
         renderHeaderAndTap();
         renderStreakModal();
