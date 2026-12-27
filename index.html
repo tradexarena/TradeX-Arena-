@@ -130,9 +130,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #sheruImg {
+    .sheru-frame {
+      position: relative;
       width: min(66vw, 250px);
       height: min(66vw, 250px);
+      border-radius: 30px;
+      overflow: visible;
+    }
+
+    #sheruImg {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       border-radius: 30px;
       border: 2px solid rgba(250, 204, 21, 0.5);
@@ -146,6 +154,90 @@
       transform: scale(0.95);
     }
 
+    /* Piggy bank impact glow */
+    .piggy-bank-zone {
+      position: absolute;
+      right: 8%;
+      bottom: 7%;
+      width: 46%;
+      height: 36%;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 0 rgba(250, 204, 21, 0);
+    }
+
+    @keyframes piggyBankImpact {
+      0%   { opacity: 0; transform: scale(1); }
+      35%  { opacity: 1; transform: scale(1.06, 0.93); box-shadow: 0 0 22px rgba(250, 204, 21, 0.85); }
+      100% { opacity: 0; transform: scale(1); box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+    }
+
+    .sheru-hero-btn.is-dropping .piggy-bank-zone {
+      animation: piggyBankImpact 0.42s ease-out 0.22s;
+    }
+
+    /* Sheru drop leaning animation */
+    @keyframes sheruDropAction {
+      0%   { transform: translateY(0) scale(1) rotate(0deg); }
+      25%  { transform: translateY(-9px) scale(1.03) rotate(-3deg); }
+      58%  { transform: translateY(8px) scale(0.96, 0.99) rotate(4.5deg); }
+      82%  { transform: translateY(-2px) scale(1.01) rotate(-1deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .sheru-hero-btn.is-dropping #sheruImg {
+      animation: sheruDropAction 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Cartoon hand + coin SVG overlay */
+    .sheru-hand-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      overflow: visible;
+    }
+
+    @keyframes sheruCartoonHandDrop {
+      0% {
+        opacity: 0;
+        transform: translate(-18%, -10%) rotate(-18deg) scale(0.85);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-4%, -22%) rotate(-6deg) scale(1);
+      }
+      65% {
+        opacity: 1;
+        transform: translate(26%, 22%) rotate(18deg) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(34%, 34%) rotate(26deg) scale(0.65);
+      }
+    }
+
+    .sheru-hero-btn.is-dropping .sheru-hand-overlay {
+      animation: sheruCartoonHandDrop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Flying coin arc */
+    .piggy-coin-fly {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      object-fit: cover;
+      pointer-events: none;
+      z-index: 70;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
+      transition: transform 0.36s cubic-bezier(0.25, 0.9, 0.35, 1), opacity 0.36s ease-in;
+    }
+
     #sheruTierBadge {
       display: inline-flex;
       align-items: center;
@@ -156,6 +248,16 @@
       color: #fde047;
       background: rgba(234, 179, 8, 0.16);
       border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+
+    @keyframes badgeBankPulse {
+      0%   { box-shadow: 0 0 0 rgba(250, 204, 21, 0); transform: scale(1); }
+      50%  { box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); transform: scale(1.08); }
+      100% { box-shadow: 0 0 0 rgba(250, 204, 21, 0); transform: scale(1); }
+    }
+
+    #sheruTierBadge.is-banked {
+      animation: badgeBankPulse 0.38s ease-out;
     }
 
     /* Floating +1 tap animation */
@@ -306,7 +408,35 @@
 
           <!-- Large Sheru Mascot Tap Target -->
           <button type="button" id="sheruTapBtn" class="sheru-hero-btn" aria-label="Tap Sheru to mine $TX">
-            <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
+            <div class="sheru-frame">
+              <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
+              <div class="piggy-bank-zone" aria-hidden="true"></div>
+              <svg class="sheru-hand-overlay" viewBox="0 0 240 240" aria-hidden="true">
+                <path
+                  d="M42 108 C46 96, 62 94, 72 102 L94 114 C101 118, 102 128, 95 133 L74 139 L52 130 C43 126, 39 117, 42 108 Z"
+                  fill="#F59E0B"
+                  stroke="#FEF08A"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <circle
+                  cx="98"
+                  cy="122"
+                  r="13"
+                  fill="#FACC15"
+                  stroke="#FEF9C3"
+                  stroke-width="3"
+                />
+                <text
+                  x="98"
+                  y="126"
+                  text-anchor="middle"
+                  font-size="11"
+                  font-weight="900"
+                  fill="#0F172A"
+                >T</text>
+              </svg>
+            </div>
             <span id="sheruTierBadge">Lv. 1 Apprentice</span>
           </button>
 
@@ -722,6 +852,53 @@
         setTimeout(() => el.remove(), 780);
       }
 
+      function playSheruPiggyDrop() {
+        const heroBtn = document.getElementById('sheruTapBtn');
+        const frame = heroBtn?.querySelector('.sheru-frame');
+        const badge = document.getElementById('sheruTierBadge');
+
+        if (heroBtn) {
+          heroBtn.classList.remove('is-dropping');
+          void heroBtn.offsetWidth;
+          heroBtn.classList.add('is-dropping');
+          clearTimeout(playSheruPiggyDrop._t);
+          playSheruPiggyDrop._t = setTimeout(() => heroBtn.classList.remove('is-dropping'), 460);
+        }
+
+        if (frame) {
+          const r = frame.getBoundingClientRect();
+          const startX = r.left + r.width * 0.24 - 14;
+          const startY = r.top + r.height * 0.44 - 14;
+          const endX = r.left + r.width * 0.72 - 14;
+          const endY = r.top + r.height * 0.72 - 14;
+
+          const coinFx = document.createElement('img');
+          coinFx.src = './coin-front.png';
+          coinFx.alt = '';
+          coinFx.className = 'piggy-coin-fly';
+          coinFx.style.left = startX + 'px';
+          coinFx.style.top = startY + 'px';
+          coinFx.style.opacity = '1';
+          document.body.appendChild(coinFx);
+
+          requestAnimationFrame(() => {
+            coinFx.style.transform = `translate(${(endX - startX) * 0.45}px, -26px) scale(1.12) rotate(120deg)`;
+            setTimeout(() => {
+              coinFx.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.35) rotate(320deg)`;
+              coinFx.style.opacity = '0';
+            }, 110);
+          });
+
+          setTimeout(() => coinFx.remove(), 480);
+        }
+
+        if (badge) {
+          badge.classList.remove('is-banked');
+          void badge.offsetWidth;
+          badge.classList.add('is-banked');
+        }
+      }
+
       function openSocialUrl(url) {
         const tg = window.Telegram?.WebApp;
         const isTelegramLink = /^https?:\/\/(t\.me|telegram\.me)\//i.test(url);
@@ -949,6 +1126,8 @@
           }
 
           playTapTick();
+          playSheruPiggyDrop();
+
           sheruTapBtn.classList.add('is-tapped');
           setTimeout(() => sheruTapBtn.classList.remove('is-tapped'), 130);
 
