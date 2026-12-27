@@ -63,49 +63,23 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    /* Sheru Mascot Luxury Skin Stage */
-    .sheru-stage {
+    /* Mini Coin on Top */
+    .mini-coin-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 4px;
+      margin-bottom: 12px;
     }
 
-    #sheruImg {
-      width: 96px;
-      height: 96px;
-      object-fit: cover;
-      border-radius: 22px;
-      border: 1.5px solid rgba(250, 204, 21, 0.45);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(6, 182, 212, 0.16);
-      background: rgba(15, 23, 42, 0.8);
-      transition: transform 0.25s ease;
-    }
-
-    #sheruTierBadge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fde047;
-      background: rgba(234, 179, 8, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-    }
-
-    /* 3D Flip Coin */
     .coin-scene {
-      width: min(70vw, 270px);
-      height: min(70vw, 270px);
+      width: 74px;
+      height: 74px;
       padding: 0;
       border: 0;
       background: transparent;
-      perspective: 1000px;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      perspective: 900px;
+      pointer-events: none;
       margin: 0 auto;
     }
 
@@ -128,7 +102,7 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(250, 204, 21, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(250, 204, 21, 0.2);
     }
 
     .coin-back {
@@ -140,6 +114,48 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    /* Large Sheru Mascot Tap Target */
+    .sheru-hero-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #sheruImg {
+      width: min(66vw, 250px);
+      height: min(66vw, 250px);
+      object-fit: cover;
+      border-radius: 30px;
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(6, 182, 212, 0.18);
+      background: rgba(15, 23, 42, 0.85);
+      transition: transform 0.14s ease;
+    }
+
+    .sheru-hero-btn:active #sheruImg,
+    .sheru-hero-btn.is-tapped #sheruImg {
+      transform: scale(0.95);
+    }
+
+    #sheruTierBadge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.4);
     }
 
     /* Floating +1 tap animation */
@@ -254,7 +270,7 @@
         <button
           id="open-streak-btn"
           type="button"
-          class="glass-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 mb-5 hover:brightness-110 active:scale-[0.98] transition text-left"
+          class="glass-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 mb-4 hover:brightness-110 active:scale-[0.98] transition text-left"
         >
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
@@ -272,25 +288,30 @@
           </span>
         </button>
 
-        <div class="flex flex-col items-center my-auto py-2">
-          <!-- Sheru Mascot Luxury Skin Stage -->
-          <div class="sheru-stage">
-            <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
-            <span id="sheruTierBadge">Lv. 1 Apprentice</span>
-          </div>
-
-          <button class="coin-scene" id="txCoin" type="button" aria-label="Flip TradeX Arena coin">
-            <div class="coin-card">
-              <div class="coin-face coin-front">
-                <img src="./coin-front.png" alt="TradeX Arena $TX Coin">
-              </div>
-              <div class="coin-face coin-back">
-                <img src="./coin-back.png" alt="TradeX Arena TX Arrow Coin">
+        <div class="flex flex-col items-center my-auto py-1">
+          <!-- Mini Coin on Top -->
+          <div class="mini-coin-wrap">
+            <div class="coin-scene" id="txCoin" aria-hidden="true">
+              <div class="coin-card">
+                <div class="coin-face coin-front">
+                  <img src="./coin-front.png" alt="TradeX Arena $TX Coin">
+                </div>
+                <div class="coin-face coin-back">
+                  <img src="./coin-back.png" alt="TradeX Arena TX Arrow Coin">
+                </div>
               </div>
             </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">$TX Coin</span>
+          </div>
+
+          <!-- Large Sheru Mascot Tap Target -->
+          <button type="button" id="sheruTapBtn" class="sheru-hero-btn" aria-label="Tap Sheru to mine $TX">
+            <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
+            <span id="sheruTierBadge">Lv. 1 Apprentice</span>
           </button>
-          <p class="text-[11px] text-slate-400 font-medium mt-5">
-            Tap the coin to flip &amp; mine <span class="text-amber-300 font-semibold">$TX</span> points
+
+          <p class="text-[11px] text-slate-400 font-medium mt-3">
+            Tap Sheru to flip coin &amp; mine <span class="text-amber-300 font-semibold">$TX</span> points
           </p>
         </div>
 
@@ -918,17 +939,23 @@
         return data;
       }
 
-      const coinBtn = document.getElementById('txCoin');
-      if (coinBtn) {
-        coinBtn.addEventListener('click', (e) => {
+      const coinEl = document.getElementById('txCoin');
+      const sheruTapBtn = document.getElementById('sheruTapBtn');
+      if (sheruTapBtn) {
+        sheruTapBtn.addEventListener('click', (e) => {
           if (state.energy < TAP_REWARD) {
             showToast('Not enough energy!');
             return;
           }
 
           playTapTick();
+          sheruTapBtn.classList.add('is-tapped');
+          setTimeout(() => sheruTapBtn.classList.remove('is-tapped'), 130);
+
           isFlipped = !isFlipped;
-          coinBtn.classList.toggle('is-flipped', isFlipped);
+          if (coinEl) {
+            coinEl.classList.toggle('is-flipped', isFlipped);
+          }
 
           state.energy = Math.max(0, state.energy - TAP_REWARD);
           state.balance += TAP_REWARD;
