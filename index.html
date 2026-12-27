@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tradex Arena — Tap, Learn & Earn</title>
+  <title>Tradex Arena — Unified Execution Desk</title>
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Tailwind CSS -->
@@ -49,7 +49,6 @@
       overflow-x: hidden;
     }
 
-    /* Glassmorphism panels */
     .glass {
       background: rgba(17, 24, 39, 0.72);
       backdrop-filter: blur(16px);
@@ -63,212 +62,74 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    /* Mini Coin on Top */
-    .mini-coin-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-
-    .coin-scene {
-      width: 74px;
-      height: 74px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      perspective: 900px;
-      pointer-events: none;
-      margin: 0 auto;
-    }
-
-    .coin-card {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .coin-scene.is-flipped .coin-card {
-      transform: rotateY(180deg);
-    }
-
-    .coin-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      overflow: hidden;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(250, 204, 21, 0.2);
-    }
-
-    .coin-back {
-      transform: rotateY(180deg);
-    }
-
-    .coin-face img {
-      width: 100%;
-      height: 100%;
+    .desk-coin-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
       object-fit: cover;
-      display: block;
+      border: 1.5px solid rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+      background: linear-gradient(135deg, #fde047, #ca8a04);
+      flex-shrink: 0;
     }
 
-    /* Large Sheru Mascot Tap Target */
-    .sheru-hero-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
+    /* Unified Spread Capture Ring */
+    .desk-ring {
+      position: relative;
+      width: min(70vw, 256px);
+      height: min(70vw, 256px);
+      border-radius: 9999px;
       padding: 0;
-      border: 0;
-      background: transparent;
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      background: radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.2), rgba(15, 23, 42, 0.94) 68%);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(6, 182, 212, 0.16);
       cursor: pointer;
       touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .sheru-frame {
-      position: relative;
-      width: min(66vw, 250px);
-      height: min(66vw, 250px);
-      border-radius: 30px;
-      overflow: visible;
+    .desk-ring.regime-trending {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: radial-gradient(circle at 30% 25%, rgba(250, 204, 21, 0.22), rgba(15, 23, 42, 0.94) 68%);
     }
 
-    #sheruImg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 30px;
-      border: 2px solid rgba(250, 204, 21, 0.5);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(6, 182, 212, 0.18);
-      background: rgba(15, 23, 42, 0.85);
-      transition: transform 0.14s ease;
+    .desk-ring.regime-breakout {
+      border-color: rgba(52, 211, 153, 0.78);
+      background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.24), rgba(15, 23, 42, 0.94) 68%);
     }
 
-    .sheru-hero-btn:active #sheruImg,
-    .sheru-hero-btn.is-tapped #sheruImg {
+    .desk-ring:active,
+    .desk-ring.is-captured {
       transform: scale(0.95);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 32px rgba(250, 204, 21, 0.3);
     }
 
-    /* Piggy bank impact glow */
-    .piggy-bank-zone {
+    @keyframes pulseRing {
+      0%   { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.24); }
+    }
+
+    .desk-pulse {
       position: absolute;
-      right: 8%;
-      bottom: 7%;
-      width: 46%;
-      height: 36%;
-      border-radius: 20px;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid rgba(250, 204, 21, 0.72);
       pointer-events: none;
       opacity: 0;
-      box-shadow: 0 0 0 rgba(250, 204, 21, 0);
     }
 
-    @keyframes piggyBankImpact {
-      0%   { opacity: 0; transform: scale(1); }
-      35%  { opacity: 1; transform: scale(1.06, 0.93); box-shadow: 0 0 22px rgba(250, 204, 21, 0.85); }
-      100% { opacity: 0; transform: scale(1); box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+    .desk-ring.is-captured .desk-pulse {
+      animation: pulseRing 0.42s ease-out;
     }
 
-    .sheru-hero-btn.is-dropping .piggy-bank-zone {
-      animation: piggyBankImpact 0.42s ease-out 0.22s;
-    }
-
-    /* Sheru drop leaning animation */
-    @keyframes sheruDropAction {
-      0%   { transform: translateY(0) scale(1) rotate(0deg); }
-      25%  { transform: translateY(-9px) scale(1.03) rotate(-3deg); }
-      58%  { transform: translateY(8px) scale(0.96, 0.99) rotate(4.5deg); }
-      82%  { transform: translateY(-2px) scale(1.01) rotate(-1deg); }
-      100% { transform: translateY(0) scale(1) rotate(0deg); }
-    }
-
-    .sheru-hero-btn.is-dropping #sheruImg {
-      animation: sheruDropAction 0.46s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Cartoon hand + coin SVG overlay */
-    .sheru-hand-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 20;
-      opacity: 0;
-      overflow: visible;
-    }
-
-    @keyframes sheruCartoonHandDrop {
-      0% {
-        opacity: 0;
-        transform: translate(-18%, -10%) rotate(-18deg) scale(0.85);
-      }
-      25% {
-        opacity: 1;
-        transform: translate(-4%, -22%) rotate(-6deg) scale(1);
-      }
-      65% {
-        opacity: 1;
-        transform: translate(26%, 22%) rotate(18deg) scale(0.95);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(34%, 34%) rotate(26deg) scale(0.65);
-      }
-    }
-
-    .sheru-hero-btn.is-dropping .sheru-hand-overlay {
-      animation: sheruCartoonHandDrop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Flying coin arc */
-    .piggy-coin-fly {
-      position: fixed;
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      object-fit: cover;
-      pointer-events: none;
-      z-index: 70;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
-      transition: transform 0.36s cubic-bezier(0.25, 0.9, 0.35, 1), opacity 0.36s ease-in;
-    }
-
-    #sheruTierBadge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fde047;
-      background: rgba(234, 179, 8, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-    }
-
-    @keyframes badgeBankPulse {
-      0%   { box-shadow: 0 0 0 rgba(250, 204, 21, 0); transform: scale(1); }
-      50%  { box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); transform: scale(1.08); }
-      100% { box-shadow: 0 0 0 rgba(250, 204, 21, 0); transform: scale(1); }
-    }
-
-    #sheruTierBadge.is-banked {
-      animation: badgeBankPulse 0.38s ease-out;
-    }
-
-    /* Floating +1 tap animation */
     @keyframes floatUp {
       0% {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(0.9);
+        transform: translate(-50%, -50%) scale(0.92);
       }
       100% {
         opacity: 0;
-        transform: translate(-50%, -145%) scale(1.25);
+        transform: translate(-50%, -145%) scale(1.22);
       }
     }
 
@@ -276,7 +137,7 @@
       position: fixed;
       pointer-events: none;
       font-weight: 800;
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       color: #fef08a;
       text-shadow: 0 2px 12px rgba(234, 179, 8, 0.85), 0 0 2px #000;
       animation: floatUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -314,28 +175,32 @@
   <div class="relative w-full max-w-md min-h-screen flex flex-col pb-24 px-4 pt-4">
 
     <!-- Top Header -->
-    <header class="flex items-center justify-between gap-2 mb-4">
+    <header class="flex items-center justify-between gap-2 mb-3.5">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-500 to-cyan-500 p-[2px] shadow-lg shadow-amber-500/20">
-          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-black text-sm tracking-tight text-yellow-400">
-            TA
-          </div>
+        <img
+          src="./coin-front.png"
+          alt="$TX Coin"
+          class="desk-coin-icon"
+          onerror="this.style.display='none';document.getElementById('coinFallback').style.display='flex';"
+        />
+        <div id="coinFallback" class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 text-slate-950 font-black text-xs items-center justify-center hidden">
+          T
         </div>
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-extrabold text-base tracking-tight text-white leading-none">Tradex Arena</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-              Beta
+            <span id="regime-badge" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Calm
             </span>
           </div>
           <p id="rank-badge" class="text-xs font-medium text-amber-300 mt-0.5 flex items-center gap-1">
-            Bronze Trader
+            Desk I • Retail
           </p>
         </div>
       </div>
 
       <div class="glass rounded-xl px-3 py-1.5 text-right">
-        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Profit / Hour</p>
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sim Yield / Hr</p>
         <p class="text-xs font-bold text-cyan-300 flex items-center justify-end gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
           +<span id="pph-value">250</span> $TX
@@ -345,23 +210,26 @@
 
     <main class="flex-1 flex flex-col">
 
-      <!-- TAB 1: TAP -->
+      <!-- TAB 1: UNIFIED EXECUTION DESK -->
       <section id="tab-tap" class="tab-panel flex flex-col flex-1">
-        <div class="text-center mt-1 mb-3">
-          <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Total Balance</p>
+        <div class="text-center mt-0.5 mb-3">
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Arena Score</p>
           <div class="flex items-center justify-center gap-2 mt-1">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 text-slate-950 font-black text-xs shadow-md shadow-amber-500/30">
-              T
-            </span>
+            <img
+              src="./coin-front.png"
+              alt="$TX"
+              class="w-7 h-7 rounded-full object-cover border border-yellow-300/70"
+              onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'inline-flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 text-slate-950 font-black text-xs',textContent:'T'}));"
+            />
             <span id="balance-display" class="text-4xl font-black tracking-tight text-white tabular-nums">
               0
             </span>
             <span class="text-sm font-bold text-amber-300 mt-2">$TX</span>
           </div>
-          <div class="mt-3 max-w-[260px] mx-auto">
+          <div class="mt-2.5 max-w-[260px] mx-auto">
             <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
-              <span id="level-label">Lv. 1</span>
-              <span id="next-rank-label">Next: Silver Analyst</span>
+              <span id="level-label">Desk I</span>
+              <span id="next-rank-label">Next: Desk II</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
               <div id="rank-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-cyan-400 transition-all duration-300" style="width: 5%;"></div>
@@ -369,20 +237,31 @@
           </div>
         </div>
 
+        <!-- Regime Strip -->
+        <div class="glass rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 font-semibold">Regime:</span>
+            <span id="regime-strip-label" class="font-extrabold text-cyan-300">Calm</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span id="reg-calm" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold">Calm</span>
+            <span id="reg-trend" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">Trend</span>
+            <span id="reg-break" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">Break</span>
+          </div>
+        </div>
+
         <button
           id="open-streak-btn"
           type="button"
-          class="glass-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 mb-4 hover:brightness-110 active:scale-[0.98] transition text-left"
+          class="glass-gold w-full rounded-2xl p-3 flex items-center justify-between gap-3 mb-3 hover:brightness-110 active:scale-[0.98] transition text-left"
         >
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
-              </svg>
+            <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-black text-xs">
+              7D
             </div>
             <div>
-              <p class="text-sm font-bold text-white leading-tight">Daily Airdrop Check-In</p>
-              <p id="streak-banner-sub" class="text-xs text-amber-200/90 mt-0.5">Claim Day 1 reward • 7-Day Streak</p>
+              <p class="text-sm font-bold text-white leading-tight">Daily Session Check-In</p>
+              <p id="streak-banner-sub" class="text-xs text-amber-200/90 mt-0.5">Claim Day 1 bonus • 7-Day Streak</p>
             </div>
           </div>
           <span id="streak-banner-pill" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0">
@@ -390,71 +269,60 @@
           </span>
         </button>
 
-        <div class="flex flex-col items-center my-auto py-1">
-          <!-- Mini Coin on Top -->
-          <div class="mini-coin-wrap">
-            <div class="coin-scene" id="txCoin" aria-hidden="true">
-              <div class="coin-card">
-                <div class="coin-face coin-front">
-                  <img src="./coin-front.png" alt="TradeX Arena $TX Coin">
-                </div>
-                <div class="coin-face coin-back">
-                  <img src="./coin-back.png" alt="TradeX Arena TX Arrow Coin">
-                </div>
-              </div>
-            </div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">$TX Coin</span>
+        <!-- Bid / Ask Micro-Ticker -->
+        <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+          <div class="glass rounded-xl py-2 px-2">
+            <p class="text-[10px] uppercase text-slate-400 font-semibold">Bid</p>
+            <p id="bid-price" class="text-xs font-extrabold text-emerald-300 tabular-nums mt-0.5">100.00</p>
           </div>
+          <div class="glass rounded-xl py-2 px-2 border-cyan-400/30">
+            <p class="text-[10px] uppercase text-cyan-300 font-semibold">Spread</p>
+            <p id="spread-bps" class="text-xs font-extrabold text-white tabular-nums mt-0.5">1.4 bps</p>
+          </div>
+          <div class="glass rounded-xl py-2 px-2">
+            <p class="text-[10px] uppercase text-slate-400 font-semibold">Ask</p>
+            <p id="ask-price" class="text-xs font-extrabold text-amber-300 tabular-nums mt-0.5">100.02</p>
+          </div>
+        </div>
 
-          <!-- Large Sheru Mascot Tap Target -->
-          <button type="button" id="sheruTapBtn" class="sheru-hero-btn" aria-label="Tap Sheru to mine $TX">
-            <div class="sheru-frame">
-              <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
-              <div class="piggy-bank-zone" aria-hidden="true"></div>
-              <svg class="sheru-hand-overlay" viewBox="0 0 240 240" aria-hidden="true">
-                <path
-                  d="M42 108 C46 96, 62 94, 72 102 L94 114 C101 118, 102 128, 95 133 L74 139 L52 130 C43 126, 39 117, 42 108 Z"
-                  fill="#F59E0B"
-                  stroke="#FEF08A"
-                  stroke-width="3"
-                  stroke-linejoin="round"
-                />
-                <circle
-                  cx="98"
-                  cy="122"
-                  r="13"
-                  fill="#FACC15"
-                  stroke="#FEF9C3"
-                  stroke-width="3"
-                />
-                <text
-                  x="98"
-                  y="126"
-                  text-anchor="middle"
-                  font-size="11"
-                  font-weight="900"
-                  fill="#0F172A"
-                >T</text>
-              </svg>
-            </div>
-            <span id="sheruTierBadge">Lv. 1 Apprentice</span>
+        <!-- Central Spread Capture Ring -->
+        <div class="flex flex-col items-center my-auto py-1">
+          <button type="button" id="spreadCaptureBtn" class="desk-ring flex flex-col items-center justify-center" aria-label="Capture spread to earn $TX">
+            <span class="desk-pulse" aria-hidden="true"></span>
+            <span id="streak-mult-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[11px] font-extrabold mb-1.5">
+              1x Streak
+            </span>
+            <span class="text-xl font-black tracking-tight text-white">CAPTURE</span>
+            <span id="last-fill-text" class="text-[11px] font-semibold text-cyan-300 mt-1 tabular-nums">
+              +1 $TX • Sim Fill
+            </span>
           </button>
 
-          <p class="text-[11px] text-slate-400 font-medium mt-3">
-            Tap Sheru to flip coin &amp; mine <span class="text-amber-300 font-semibold">$TX</span> points
+          <p class="text-[11px] text-slate-400 font-medium mt-2.5">
+            Capture spread • Shift regime • Fill <span class="text-cyan-300 font-semibold">EU/US Session Pool</span>
           </p>
         </div>
 
-        <div class="glass rounded-2xl p-3.5 mt-4">
+        <!-- Micro-Pool Pulse Bar -->
+        <div class="glass rounded-2xl p-3 mt-3">
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="font-bold text-cyan-300">EU/US Session Pool</span>
+            <span id="pool-pct-label" class="font-extrabold text-white tabular-nums">0% / 100 Fills</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-700/70">
+            <div id="pool-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Margin / Energy Bar -->
+        <div class="glass rounded-2xl p-3.5 mt-2.5">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5 text-sm font-bold text-white">
-              <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
-              </svg>
+              <span class="text-amber-400">⚡</span>
               <span id="energy-display" class="tabular-nums">1000</span>
-              <span class="text-slate-400 font-medium text-xs">/ 1000</span>
+              <span class="text-slate-400 font-medium text-xs">/ 1000 Margin</span>
             </div>
-            <span class="text-[11px] font-semibold text-cyan-300">⚡ +3 / sec regen</span>
+            <span class="text-[11px] font-semibold text-cyan-300">+3 / sec regen</span>
           </div>
           <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-slate-700/70">
             <div id="energy-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-cyan-400 transition-all duration-150" style="width: 100%;"></div>
@@ -581,7 +449,7 @@
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 px-4 pb-3 pt-2 bg-gradient-to-t from-obsidian via-obsidian/95 to-transparent">
       <div class="glass rounded-2xl p-1.5 grid grid-cols-4 gap-1 shadow-2xl shadow-black/70">
         <button type="button" data-tab="tap" class="nav-btn active-nav flex flex-col items-center justify-center py-2 rounded-xl transition">
-          <span class="text-[11px] font-bold">Tap</span>
+          <span class="text-[11px] font-bold">Desk</span>
         </button>
         <button type="button" data-tab="quiz" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
           <span class="text-[11px] font-bold">Quiz</span>
@@ -601,7 +469,7 @@
     <div class="glass w-full max-w-sm rounded-3xl p-5 border border-amber-400/30 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-lg font-extrabold text-white">7-Day Airdrop Streak</h3>
+          <h3 class="text-lg font-extrabold text-white">7-Day Session Streak</h3>
           <p class="text-xs text-slate-400">Check in daily to multiply your rewards</p>
         </div>
         <button id="close-streak-btn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
@@ -627,48 +495,25 @@
   </div>
 
   <script>
-    const SHERU_SKINS = [
-      { minBalance: 0,     label: 'Lv. 1 Apprentice', src: './assets/sheru_lv1.webp' },
-      { minBalance: 15000, label: 'Lv. 2 Trader',     src: './assets/sheru_lv2.webp' },
-      { minBalance: 50000, label: 'Lv. 3 Executive',  src: './assets/sheru_lv3.webp' }
-    ];
-
-    SHERU_SKINS.forEach((tier) => {
-      const pre = new Image();
-      pre.src = tier.src;
-    });
-
-    function updateSheruByBalance(balance) {
-      let active = SHERU_SKINS[0];
-      for (const tier of SHERU_SKINS) {
-        if (balance >= tier.minBalance) active = tier;
-      }
-      const img = document.getElementById('sheruImg');
-      const badge = document.getElementById('sheruTierBadge');
-      if (img && img.getAttribute('src') !== active.src) {
-        img.setAttribute('src', active.src);
-      }
-      if (badge) badge.textContent = active.label;
-    }
-
     (function () {
-      const STORAGE_KEY = 'tradex_arena_tma_state_v2';
+      const STORAGE_KEY = 'tradex_arena_unified_desk_v3';
       const MAX_ENERGY = 1000;
       const ENERGY_REGEN_PER_SEC = 3;
-      const TAP_REWARD = 1;
+      const BASE_FILL = 1;
+      const POOL_TARGET = 100;
       const STREAK_REWARDS = [500, 1000, 1500, 2500, 4000, 6000, 10000];
 
-      // مستقبل میں Cloudflare Worker لائیو ہونے پر workerUrl بھریں
+      // Cloudflare Worker ledger endpoint (authoritative balance, vesting, staking, raffles)
       const VERIFICATION_CONFIG = {
-        workerUrl: '', // مثلاً 'https://tradex-arena-verifier.YOUR-SUBDOMAIN.workers.dev'
+        workerUrl: '',
         hubUrl: 'https://www.tradexarena.com',
       };
 
-      const RANKS = [
-        { name: 'Bronze Trader', min: 0, next: 5000, nextName: 'Silver Analyst' },
-        { name: 'Silver Analyst', min: 5000, next: 25000, nextName: 'Gold Strategist' },
-        { name: 'Gold Strategist', min: 25000, next: 100000, nextName: 'Platinum Whale' },
-        { name: 'Platinum Whale', min: 100000, next: 500000, nextName: 'Arena Legend' },
+      const DESK_TIERS = [
+        { name: 'Desk I • Retail', short: 'Desk I', min: 0, next: 5000, nextName: 'Desk II' },
+        { name: 'Desk II • Analyst', short: 'Desk II', min: 5000, next: 25000, nextName: 'Desk III' },
+        { name: 'Desk III • Quant', short: 'Desk III', min: 25000, next: 100000, nextName: 'Desk IV' },
+        { name: 'Desk IV • Prime', short: 'Desk IV', min: 100000, next: 500000, nextName: 'Arena Max' },
       ];
 
       const QUIZZES = [
@@ -764,6 +609,7 @@
         balance: 0,
         energy: MAX_ENERGY,
         pph: 250,
+        poolFills: 0,
         streakDay: 0,
         streakClaimedToday: false,
         answeredQuiz: {},
@@ -789,10 +635,13 @@
       state.openedTasks = state.openedTasks || {};
       state.verifiedTasks = state.verifiedTasks || {};
       state.taskLogs = state.taskLogs || [];
-      let isFlipped = false;
+
+      let midPrice = 100.01;
+      let comboCount = 0;
+      let lastCaptureAt = 0;
 
       let audioCtx = null;
-      function playTapTick() {
+      function playCaptureTick() {
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
@@ -802,15 +651,12 @@
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(950, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
-
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + 0.005);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
@@ -852,51 +698,114 @@
         setTimeout(() => el.remove(), 780);
       }
 
-      function playSheruPiggyDrop() {
-        const heroBtn = document.getElementById('sheruTapBtn');
-        const frame = heroBtn?.querySelector('.sheru-frame');
-        const badge = document.getElementById('sheruTierBadge');
+      function getMultiplier() {
+        if (comboCount >= 25) return 5;
+        if (comboCount >= 12) return 3;
+        if (comboCount >= 5) return 2;
+        return 1;
+      }
 
-        if (heroBtn) {
-          heroBtn.classList.remove('is-dropping');
-          void heroBtn.offsetWidth;
-          heroBtn.classList.add('is-dropping');
-          clearTimeout(playSheruPiggyDrop._t);
-          playSheruPiggyDrop._t = setTimeout(() => heroBtn.classList.remove('is-dropping'), 460);
+      function getRegime() {
+        if (comboCount >= 15) return 'breakout';
+        if (comboCount >= 5) return 'trending';
+        return 'calm';
+      }
+
+      function updateTicker() {
+        const drift = (Math.random() - 0.48) * 0.06;
+        midPrice = Math.max(98.5, Math.min(102.5, midPrice + drift));
+        const spreadBps = (1.1 + Math.random() * 1.4).toFixed(1);
+        const halfSpread = Number(spreadBps) * 0.005;
+
+        document.getElementById('bid-price').textContent = (midPrice - halfSpread).toFixed(2);
+        document.getElementById('ask-price').textContent = (midPrice + halfSpread).toFixed(2);
+        document.getElementById('spread-bps').textContent = `${spreadBps} bps`;
+      }
+
+      function renderHeaderAndDesk() {
+        document.getElementById('balance-display').textContent = formatNum(state.balance);
+        document.getElementById('pph-value').textContent = formatNum(state.pph);
+        document.getElementById('energy-display').textContent = Math.floor(state.energy);
+        document.getElementById('energy-bar').style.width = Math.max(0, Math.min(100, (state.energy / MAX_ENERGY) * 100)) + '%';
+
+        const tier = DESK_TIERS.find((r) => state.balance < r.next) || DESK_TIERS[DESK_TIERS.length - 1];
+        const progress = Math.min(100, Math.max(5, ((state.balance - tier.min) / Math.max(1, tier.next - tier.min)) * 100));
+        document.getElementById('rank-badge').textContent = tier.name;
+        document.getElementById('level-label').textContent = tier.short;
+        document.getElementById('next-rank-label').textContent = 'Next: ' + tier.nextName;
+        document.getElementById('rank-progress-bar').style.width = progress + '%';
+
+        const nextDay = Math.min(7, state.streakDay + (state.streakClaimedToday ? 0 : 1));
+        document.getElementById('streak-banner-sub').textContent = state.streakClaimedToday
+          ? 'Claimed today • 7-Day Streak'
+          : `Claim Day ${nextDay} bonus • 7-Day Streak`;
+        document.getElementById('streak-banner-pill').textContent = state.streakClaimedToday ? 'DONE' : 'CLAIM';
+
+        const mult = getMultiplier();
+        document.getElementById('streak-mult-badge').textContent = `${mult}x Streak`;
+        document.getElementById('last-fill-text').textContent = `+${mult} $TX • Sim Fill`;
+
+        const regime = getRegime();
+        const badge = document.getElementById('regime-badge');
+        const stripLabel = document.getElementById('regime-strip-label');
+        const ring = document.getElementById('spreadCaptureBtn');
+        const calmEl = document.getElementById('reg-calm');
+        const trendEl = document.getElementById('reg-trend');
+        const breakEl = document.getElementById('reg-break');
+
+        ring?.classList.remove('regime-trending', 'regime-breakout');
+        calmEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
+        trendEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
+        breakEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
+
+        if (regime === 'breakout') {
+          badge.textContent = 'Breakout';
+          stripLabel.textContent = 'Breakout';
+          ring?.classList.add('regime-breakout');
+          breakEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold';
+        } else if (regime === 'trending') {
+          badge.textContent = 'Trending';
+          stripLabel.textContent = 'Trending';
+          ring?.classList.add('regime-trending');
+          trendEl.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold';
+        } else {
+          badge.textContent = 'Calm';
+          stripLabel.textContent = 'Calm';
+          calmEl.className = 'px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold';
         }
 
-        if (frame) {
-          const r = frame.getBoundingClientRect();
-          const startX = r.left + r.width * 0.24 - 14;
-          const startY = r.top + r.height * 0.44 - 14;
-          const endX = r.left + r.width * 0.72 - 14;
-          const endY = r.top + r.height * 0.72 - 14;
+        const pct = Math.min(100, Math.round((state.poolFills / POOL_TARGET) * 100));
+        document.getElementById('pool-progress-bar').style.width = pct + '%';
+        document.getElementById('pool-pct-label').textContent = `${pct}% / ${POOL_TARGET} Fills`;
+      }
 
-          const coinFx = document.createElement('img');
-          coinFx.src = './coin-front.png';
-          coinFx.alt = '';
-          coinFx.className = 'piggy-coin-fly';
-          coinFx.style.left = startX + 'px';
-          coinFx.style.top = startY + 'px';
-          coinFx.style.opacity = '1';
-          document.body.appendChild(coinFx);
-
-          requestAnimationFrame(() => {
-            coinFx.style.transform = `translate(${(endX - startX) * 0.45}px, -26px) scale(1.12) rotate(120deg)`;
-            setTimeout(() => {
-              coinFx.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.35) rotate(320deg)`;
-              coinFx.style.opacity = '0';
-            }, 110);
-          });
-
-          setTimeout(() => coinFx.remove(), 480);
-        }
-
-        if (badge) {
-          badge.classList.remove('is-banked');
-          void badge.offsetWidth;
-          badge.classList.add('is-banked');
-        }
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        const answeredCount = Object.keys(state.answeredQuiz).length;
+        document.getElementById('quiz-progress-badge').textContent = `${answeredCount} / ${QUIZZES.length}`;
+        container.innerHTML = QUIZZES.map((q) => {
+          const done = state.answeredQuiz[q.id];
+          return `
+            <div class="glass rounded-2xl p-4">
+              <p class="text-sm font-bold text-white mb-2.5">${q.question}</p>
+              <div class="flex flex-col gap-2">
+                ${q.options.map((opt, idx) => `
+                  <button
+                    type="button"
+                    data-qid="${q.id}"
+                    data-idx="${idx}"
+                    ${done ? 'disabled' : ''}
+                    class="quiz-opt text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                      done && idx === q.answer
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-400/50'
+                    }"
+                  >${opt}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       function openSocialUrl(url) {
@@ -930,56 +839,6 @@
         });
         if (state.taskLogs.length > 200) state.taskLogs.shift();
         saveState();
-      }
-
-      function renderHeaderAndTap() {
-        document.getElementById('balance-display').textContent = formatNum(state.balance);
-        document.getElementById('pph-value').textContent = formatNum(state.pph);
-        document.getElementById('energy-display').textContent = Math.floor(state.energy);
-        document.getElementById('energy-bar').style.width = Math.max(0, Math.min(100, (state.energy / MAX_ENERGY) * 100)) + '%';
-
-        const rank = RANKS.find((r) => state.balance < r.next) || RANKS[RANKS.length - 1];
-        const progress = Math.min(100, Math.max(5, ((state.balance - rank.min) / Math.max(1, rank.next - rank.min)) * 100));
-        document.getElementById('rank-badge').textContent = rank.name;
-        document.getElementById('next-rank-label').textContent = 'Next: ' + rank.nextName;
-        document.getElementById('rank-progress-bar').style.width = progress + '%';
-
-        const nextDay = Math.min(7, state.streakDay + (state.streakClaimedToday ? 0 : 1));
-        document.getElementById('streak-banner-sub').textContent = state.streakClaimedToday
-          ? 'Claimed today • 7-Day Streak'
-          : `Claim Day ${nextDay} reward • 7-Day Streak`;
-        document.getElementById('streak-banner-pill').textContent = state.streakClaimedToday ? 'DONE' : 'CLAIM';
-
-        updateSheruByBalance(state.balance);
-      }
-
-      function renderQuiz() {
-        const container = document.getElementById('quiz-container');
-        const answeredCount = Object.keys(state.answeredQuiz).length;
-        document.getElementById('quiz-progress-badge').textContent = `${answeredCount} / ${QUIZZES.length}`;
-        container.innerHTML = QUIZZES.map((q) => {
-          const done = state.answeredQuiz[q.id];
-          return `
-            <div class="glass rounded-2xl p-4">
-              <p class="text-sm font-bold text-white mb-2.5">${q.question}</p>
-              <div class="flex flex-col gap-2">
-                ${q.options.map((opt, idx) => `
-                  <button
-                    type="button"
-                    data-qid="${q.id}"
-                    data-idx="${idx}"
-                    ${done ? 'disabled' : ''}
-                    class="quiz-opt text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
-                      done && idx === q.answer
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-200 hover:border-cyan-400/50'
-                    }"
-                  >${opt}</button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
       }
 
       function renderTasks() {
@@ -1116,34 +975,42 @@
         return data;
       }
 
-      const coinEl = document.getElementById('txCoin');
-      const sheruTapBtn = document.getElementById('sheruTapBtn');
-      if (sheruTapBtn) {
-        sheruTapBtn.addEventListener('click', (e) => {
-          if (state.energy < TAP_REWARD) {
-            showToast('Not enough energy!');
+      const captureBtn = document.getElementById('spreadCaptureBtn');
+      if (captureBtn) {
+        captureBtn.addEventListener('click', (e) => {
+          if (state.energy < BASE_FILL) {
+            showToast('Margin depleted — wait for regen!');
             return;
           }
 
-          playTapTick();
-          playSheruPiggyDrop();
+          const now = Date.now();
+          comboCount = now - lastCaptureAt < 1400 ? comboCount + 1 : 1;
+          lastCaptureAt = now;
 
-          sheruTapBtn.classList.add('is-tapped');
-          setTimeout(() => sheruTapBtn.classList.remove('is-tapped'), 130);
+          const gain = BASE_FILL * getMultiplier();
+          playCaptureTick();
+          updateTicker();
 
-          isFlipped = !isFlipped;
-          if (coinEl) {
-            coinEl.classList.toggle('is-flipped', isFlipped);
+          captureBtn.classList.remove('is-captured');
+          void captureBtn.offsetWidth;
+          captureBtn.classList.add('is-captured');
+
+          state.energy = Math.max(0, state.energy - BASE_FILL);
+          state.balance += gain;
+          state.poolFills += 1;
+
+          if (state.poolFills >= POOL_TARGET) {
+            state.poolFills = 0;
+            state.energy = Math.min(MAX_ENERGY, state.energy + 150);
+            showToast('Session Pool Complete! +150 Margin Boost');
           }
 
-          state.energy = Math.max(0, state.energy - TAP_REWARD);
-          state.balance += TAP_REWARD;
           saveState();
-          renderHeaderAndTap();
+          renderHeaderAndDesk();
 
           const x = e.clientX || window.innerWidth / 2;
           const y = e.clientY || window.innerHeight / 2;
-          spawnFloat(x, y, `+${TAP_REWARD}`);
+          spawnFloat(x, y, `+${gain}`);
 
           window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
         });
@@ -1178,7 +1045,7 @@
           showToast('Not quite — try next question!');
         }
         saveState();
-        renderHeaderAndTap();
+        renderHeaderAndDesk();
         renderQuiz();
       });
 
@@ -1241,7 +1108,7 @@
               serverVerified: !!serverData,
             });
             saveState();
-            renderHeaderAndTap();
+            renderHeaderAndDesk();
             renderTasks();
             showToast(`Claimed +${formatNum(task.reward)} $TX`);
             window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
@@ -1270,7 +1137,7 @@
         state.balance += 5000;
         showToast('Friend joined! +5,000 $TX');
         saveState();
-        renderHeaderAndTap();
+        renderHeaderAndDesk();
         renderFriends();
       });
 
@@ -1280,7 +1147,7 @@
           state.balance += 25000;
           showToast('Milestone unlocked! +25,000 $TX');
           saveState();
-          renderHeaderAndTap();
+          renderHeaderAndDesk();
           renderFriends();
         }
       });
@@ -1303,15 +1170,20 @@
         state.balance += reward;
         showToast(`Streak claimed! +${formatNum(reward)} $TX`);
         saveState();
-        renderHeaderAndTap();
+        renderHeaderAndDesk();
         renderStreakModal();
       });
 
       setInterval(() => {
+        if (Date.now() - lastCaptureAt > 1800 && comboCount !== 0) {
+          comboCount = 0;
+          renderHeaderAndDesk();
+        }
         if (state.energy < MAX_ENERGY) {
           state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_REGEN_PER_SEC);
-          renderHeaderAndTap();
+          renderHeaderAndDesk();
         }
+        updateTicker();
         if (document.getElementById('tasks-container')) {
           renderTasks();
         }
@@ -1321,7 +1193,8 @@
       window.Telegram?.WebApp?.expand?.();
 
       switchTab('tap');
-      renderHeaderAndTap();
+      updateTicker();
+      renderHeaderAndDesk();
       renderQuiz();
       renderTasks();
       renderFriends();
