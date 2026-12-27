@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tradex Arena — Unified Execution Desk</title>
+  <title>Tradex Arena — Spread Window Sniper</title>
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Tailwind CSS -->
@@ -73,35 +73,30 @@
       flex-shrink: 0;
     }
 
-    /* Unified Spread Capture Ring */
+    /* Sniper Ring */
     .desk-ring {
       position: relative;
       width: min(70vw, 256px);
       height: min(70vw, 256px);
       border-radius: 9999px;
       padding: 0;
-      border: 1.5px solid rgba(34, 211, 238, 0.45);
-      background: radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.2), rgba(15, 23, 42, 0.94) 68%);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(6, 182, 212, 0.16);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: radial-gradient(circle at 30% 25%, rgba(148, 163, 184, 0.12), rgba(15, 23, 42, 0.95) 68%);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(6, 182, 212, 0.1);
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    .desk-ring.regime-trending {
-      border-color: rgba(250, 204, 21, 0.65);
-      background: radial-gradient(circle at 30% 25%, rgba(250, 204, 21, 0.22), rgba(15, 23, 42, 0.94) 68%);
-    }
-
-    .desk-ring.regime-breakout {
-      border-color: rgba(52, 211, 153, 0.78);
-      background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.24), rgba(15, 23, 42, 0.94) 68%);
+    .desk-ring.window-open {
+      border-color: rgba(52, 211, 153, 0.92);
+      background: radial-gradient(circle at 30% 25%, rgba(52, 211, 153, 0.28), rgba(15, 23, 42, 0.94) 68%);
+      box-shadow: 0 0 36px rgba(52, 211, 153, 0.35), inset 0 0 28px rgba(52, 211, 153, 0.2);
     }
 
     .desk-ring:active,
     .desk-ring.is-captured {
       transform: scale(0.95);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 32px rgba(250, 204, 21, 0.3);
     }
 
     @keyframes pulseRing {
@@ -189,8 +184,8 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-extrabold text-base tracking-tight text-white leading-none">Tradex Arena</h1>
-            <span id="regime-badge" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-              Calm
+            <span id="window-badge" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-slate-800 text-slate-300 border border-slate-700">
+              WAIT
             </span>
           </div>
           <p id="rank-badge" class="text-xs font-medium text-amber-300 mt-0.5 flex items-center gap-1">
@@ -210,7 +205,7 @@
 
     <main class="flex-1 flex flex-col">
 
-      <!-- TAB 1: UNIFIED EXECUTION DESK -->
+      <!-- TAB 1: SPREAD WINDOW SNIPER -->
       <section id="tab-tap" class="tab-panel flex flex-col flex-1">
         <div class="text-center mt-0.5 mb-3">
           <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Arena Score</p>
@@ -237,17 +232,15 @@
           </div>
         </div>
 
-        <!-- Regime Strip -->
+        <!-- Timing Window Strip -->
         <div class="glass rounded-xl px-3 py-2 mb-3 flex items-center justify-between gap-2 text-[11px]">
           <div class="flex items-center gap-1.5">
-            <span class="text-slate-400 font-semibold">Regime:</span>
-            <span id="regime-strip-label" class="font-extrabold text-cyan-300">Calm</span>
+            <span class="text-slate-400 font-semibold">Sniper Window:</span>
+            <span id="window-status-text" class="font-extrabold text-slate-300">Wait for &lt;= 1.4 bps</span>
           </div>
-          <div class="flex items-center gap-1">
-            <span id="reg-calm" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold">Calm</span>
-            <span id="reg-trend" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">Trend</span>
-            <span id="reg-break" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">Break</span>
-          </div>
+          <span id="snipe-streak-label" class="px-2 py-0.5 rounded bg-amber-400/15 text-amber-300 font-bold tabular-nums">
+            0 Hits
+          </span>
         </div>
 
         <button
@@ -277,7 +270,7 @@
           </div>
           <div class="glass rounded-xl py-2 px-2 border-cyan-400/30">
             <p class="text-[10px] uppercase text-cyan-300 font-semibold">Spread</p>
-            <p id="spread-bps" class="text-xs font-extrabold text-white tabular-nums mt-0.5">1.4 bps</p>
+            <p id="spread-bps" class="text-xs font-extrabold text-white tabular-nums mt-0.5">1.9 bps</p>
           </div>
           <div class="glass rounded-xl py-2 px-2">
             <p class="text-[10px] uppercase text-slate-400 font-semibold">Ask</p>
@@ -285,21 +278,21 @@
           </div>
         </div>
 
-        <!-- Central Spread Capture Ring -->
+        <!-- Central Sniper Ring -->
         <div class="flex flex-col items-center my-auto py-1">
-          <button type="button" id="spreadCaptureBtn" class="desk-ring flex flex-col items-center justify-center" aria-label="Capture spread to earn $TX">
+          <button type="button" id="spreadSniperBtn" class="desk-ring flex flex-col items-center justify-center" aria-label="Snipe tight spread window">
             <span class="desk-pulse" aria-hidden="true"></span>
-            <span id="streak-mult-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[11px] font-extrabold mb-1.5">
-              1x Streak
+            <span id="ring-mode-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-[11px] font-extrabold mb-1.5">
+              WIDE SPREAD
             </span>
-            <span class="text-xl font-black tracking-tight text-white">CAPTURE</span>
+            <span id="ring-cta" class="text-xl font-black tracking-tight text-white">SNIPE</span>
             <span id="last-fill-text" class="text-[11px] font-semibold text-cyan-300 mt-1 tabular-nums">
-              +1 $TX • Sim Fill
+              +5 on Tight • +1 Base
             </span>
           </button>
 
           <p class="text-[11px] text-slate-400 font-medium mt-2.5">
-            Capture spread • Shift regime • Fill <span class="text-cyan-300 font-semibold">EU/US Session Pool</span>
+            Strike when spread is <span class="text-emerald-300 font-semibold">tight</span> to charge <span class="text-cyan-300 font-semibold">EU/US Pool</span>
           </p>
         </div>
 
@@ -496,10 +489,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'tradex_arena_unified_desk_v3';
+      const STORAGE_KEY = 'tradex_arena_sniper_desk_v1';
       const MAX_ENERGY = 1000;
       const ENERGY_REGEN_PER_SEC = 3;
-      const BASE_FILL = 1;
+      const TIGHT_THRESHOLD_BPS = 1.4;
       const POOL_TARGET = 100;
       const STREAK_REWARDS = [500, 1000, 1500, 2500, 4000, 6000, 10000];
 
@@ -610,6 +603,7 @@
         energy: MAX_ENERGY,
         pph: 250,
         poolFills: 0,
+        snipeHits: 0,
         streakDay: 0,
         streakClaimedToday: false,
         answeredQuiz: {},
@@ -637,11 +631,11 @@
       state.taskLogs = state.taskLogs || [];
 
       let midPrice = 100.01;
-      let comboCount = 0;
-      let lastCaptureAt = 0;
+      let currentSpreadBps = 1.9;
+      let windowOpenTicks = 0;
 
       let audioCtx = null;
-      function playCaptureTick() {
+      function playTick(isHit) {
         try {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!AudioContextClass) return;
@@ -651,16 +645,16 @@
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(920, now);
-          osc.frequency.exponentialRampToValueAtTime(340, now + 0.035);
+          osc.type = isHit ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(isHit ? 1220 : 620, now);
+          osc.frequency.exponentialRampToValueAtTime(isHit ? 540 : 240, now + 0.06);
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.16, now + 0.005);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(isHit ? 0.2 : 0.1, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.045);
+          osc.stop(now + 0.07);
         } catch {}
       }
 
@@ -698,28 +692,51 @@
         setTimeout(() => el.remove(), 780);
       }
 
-      function getMultiplier() {
-        if (comboCount >= 25) return 5;
-        if (comboCount >= 12) return 3;
-        if (comboCount >= 5) return 2;
-        return 1;
-      }
-
-      function getRegime() {
-        if (comboCount >= 15) return 'breakout';
-        if (comboCount >= 5) return 'trending';
-        return 'calm';
+      function isWindowOpen() {
+        return currentSpreadBps <= TIGHT_THRESHOLD_BPS;
       }
 
       function updateTicker() {
         const drift = (Math.random() - 0.48) * 0.06;
         midPrice = Math.max(98.5, Math.min(102.5, midPrice + drift));
-        const spreadBps = (1.1 + Math.random() * 1.4).toFixed(1);
-        const halfSpread = Number(spreadBps) * 0.005;
 
+        if (windowOpenTicks > 0) {
+          windowOpenTicks -= 1;
+          currentSpreadBps = Number((1.0 + Math.random() * 0.35).toFixed(1));
+        } else if (Math.random() < 0.28) {
+          windowOpenTicks = 2;
+          currentSpreadBps = Number((1.0 + Math.random() * 0.35).toFixed(1));
+        } else {
+          currentSpreadBps = Number((1.6 + Math.random() * 1.4).toFixed(1));
+        }
+
+        const halfSpread = currentSpreadBps * 0.005;
         document.getElementById('bid-price').textContent = (midPrice - halfSpread).toFixed(2);
         document.getElementById('ask-price').textContent = (midPrice + halfSpread).toFixed(2);
-        document.getElementById('spread-bps').textContent = `${spreadBps} bps`;
+        document.getElementById('spread-bps').textContent = `${currentSpreadBps.toFixed(1)} bps`;
+
+        const open = isWindowOpen();
+        const badge = document.getElementById('window-badge');
+        const statusText = document.getElementById('window-status-text');
+        const ring = document.getElementById('spreadSniperBtn');
+        const pill = document.getElementById('ring-mode-pill');
+
+        ring?.classList.toggle('window-open', open);
+        if (open) {
+          badge.className = 'px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          badge.textContent = 'OPEN';
+          statusText.className = 'font-extrabold text-emerald-300';
+          statusText.textContent = 'Tight Window — SNIPE NOW';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold mb-1.5';
+          pill.textContent = 'TIGHT SPREAD';
+        } else {
+          badge.className = 'px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-slate-800 text-slate-300 border border-slate-700';
+          badge.textContent = 'WAIT';
+          statusText.className = 'font-extrabold text-slate-300';
+          statusText.textContent = 'Wait for <= 1.4 bps';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-[11px] font-extrabold mb-1.5';
+          pill.textContent = 'WIDE SPREAD';
+        }
       }
 
       function renderHeaderAndDesk() {
@@ -727,6 +744,7 @@
         document.getElementById('pph-value').textContent = formatNum(state.pph);
         document.getElementById('energy-display').textContent = Math.floor(state.energy);
         document.getElementById('energy-bar').style.width = Math.max(0, Math.min(100, (state.energy / MAX_ENERGY) * 100)) + '%';
+        document.getElementById('snipe-streak-label').textContent = `${formatNum(state.snipeHits)} Hits`;
 
         const tier = DESK_TIERS.find((r) => state.balance < r.next) || DESK_TIERS[DESK_TIERS.length - 1];
         const progress = Math.min(100, Math.max(5, ((state.balance - tier.min) / Math.max(1, tier.next - tier.min)) * 100));
@@ -740,39 +758,6 @@
           ? 'Claimed today • 7-Day Streak'
           : `Claim Day ${nextDay} bonus • 7-Day Streak`;
         document.getElementById('streak-banner-pill').textContent = state.streakClaimedToday ? 'DONE' : 'CLAIM';
-
-        const mult = getMultiplier();
-        document.getElementById('streak-mult-badge').textContent = `${mult}x Streak`;
-        document.getElementById('last-fill-text').textContent = `+${mult} $TX • Sim Fill`;
-
-        const regime = getRegime();
-        const badge = document.getElementById('regime-badge');
-        const stripLabel = document.getElementById('regime-strip-label');
-        const ring = document.getElementById('spreadCaptureBtn');
-        const calmEl = document.getElementById('reg-calm');
-        const trendEl = document.getElementById('reg-trend');
-        const breakEl = document.getElementById('reg-break');
-
-        ring?.classList.remove('regime-trending', 'regime-breakout');
-        calmEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
-        trendEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
-        breakEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
-
-        if (regime === 'breakout') {
-          badge.textContent = 'Breakout';
-          stripLabel.textContent = 'Breakout';
-          ring?.classList.add('regime-breakout');
-          breakEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold';
-        } else if (regime === 'trending') {
-          badge.textContent = 'Trending';
-          stripLabel.textContent = 'Trending';
-          ring?.classList.add('regime-trending');
-          trendEl.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold';
-        } else {
-          badge.textContent = 'Calm';
-          stripLabel.textContent = 'Calm';
-          calmEl.className = 'px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold';
-        }
 
         const pct = Math.min(100, Math.round((state.poolFills / POOL_TARGET) * 100));
         document.getElementById('pool-progress-bar').style.width = pct + '%';
@@ -975,29 +960,32 @@
         return data;
       }
 
-      const captureBtn = document.getElementById('spreadCaptureBtn');
-      if (captureBtn) {
-        captureBtn.addEventListener('click', (e) => {
-          if (state.energy < BASE_FILL) {
+      const sniperBtn = document.getElementById('spreadSniperBtn');
+      if (sniperBtn) {
+        sniperBtn.addEventListener('click', (e) => {
+          if (state.energy < 2) {
             showToast('Margin depleted — wait for regen!');
             return;
           }
 
-          const now = Date.now();
-          comboCount = now - lastCaptureAt < 1400 ? comboCount + 1 : 1;
-          lastCaptureAt = now;
+          const hit = isWindowOpen();
+          const gain = hit ? 5 : 1;
+          const poolGain = hit ? 4 : 1;
+          const marginCost = hit ? 3 : 2;
 
-          const gain = BASE_FILL * getMultiplier();
-          playCaptureTick();
-          updateTicker();
+          playTick(hit);
+          sniperBtn.classList.remove('is-captured');
+          void sniperBtn.offsetWidth;
+          sniperBtn.classList.add('is-captured');
 
-          captureBtn.classList.remove('is-captured');
-          void captureBtn.offsetWidth;
-          captureBtn.classList.add('is-captured');
-
-          state.energy = Math.max(0, state.energy - BASE_FILL);
+          state.energy = Math.max(0, state.energy - marginCost);
           state.balance += gain;
-          state.poolFills += 1;
+          state.poolFills += poolGain;
+          if (hit) state.snipeHits += 1;
+
+          document.getElementById('last-fill-text').textContent = hit
+            ? `SNIPE HIT +${gain} $TX`
+            : `BASE FILL +${gain} $TX`;
 
           if (state.poolFills >= POOL_TARGET) {
             state.poolFills = 0;
@@ -1010,9 +998,9 @@
 
           const x = e.clientX || window.innerWidth / 2;
           const y = e.clientY || window.innerHeight / 2;
-          spawnFloat(x, y, `+${gain}`);
+          spawnFloat(x, y, hit ? `+${gain} HIT` : `+${gain}`);
 
-          window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('medium');
+          window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(hit ? 'heavy' : 'light');
         });
       }
 
@@ -1175,10 +1163,6 @@
       });
 
       setInterval(() => {
-        if (Date.now() - lastCaptureAt > 1800 && comboCount !== 0) {
-          comboCount = 0;
-          renderHeaderAndDesk();
-        }
         if (state.energy < MAX_ENERGY) {
           state.energy = Math.min(MAX_ENERGY, state.energy + ENERGY_REGEN_PER_SEC);
           renderHeaderAndDesk();
