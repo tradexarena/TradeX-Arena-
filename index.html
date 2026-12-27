@@ -63,6 +63,38 @@
       border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
+    /* Sheru Mascot Luxury Skin Stage */
+    .sheru-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    #sheruImg {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 22px;
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(6, 182, 212, 0.16);
+      background: rgba(15, 23, 42, 0.8);
+      transition: transform 0.25s ease;
+    }
+
+    #sheruTierBadge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
     /* 3D Flip Coin */
     .coin-scene {
       width: min(70vw, 270px);
@@ -241,6 +273,12 @@
         </button>
 
         <div class="flex flex-col items-center my-auto py-2">
+          <!-- Sheru Mascot Luxury Skin Stage -->
+          <div class="sheru-stage">
+            <img id="sheruImg" src="./assets/sheru_lv1.webp" alt="Sheru Mascot" loading="eager" />
+            <span id="sheruTierBadge">Lv. 1 Apprentice</span>
+          </div>
+
           <button class="coin-scene" id="txCoin" type="button" aria-label="Flip TradeX Arena coin">
             <div class="coin-card">
               <div class="coin-face coin-front">
@@ -438,6 +476,30 @@
   </div>
 
   <script>
+    const SHERU_SKINS = [
+      { minBalance: 0,     label: 'Lv. 1 Apprentice', src: './assets/sheru_lv1.webp' },
+      { minBalance: 15000, label: 'Lv. 2 Trader',     src: './assets/sheru_lv2.webp' },
+      { minBalance: 50000, label: 'Lv. 3 Executive',  src: './assets/sheru_lv3.webp' }
+    ];
+
+    SHERU_SKINS.forEach((tier) => {
+      const pre = new Image();
+      pre.src = tier.src;
+    });
+
+    function updateSheruByBalance(balance) {
+      let active = SHERU_SKINS[0];
+      for (const tier of SHERU_SKINS) {
+        if (balance >= tier.minBalance) active = tier;
+      }
+      const img = document.getElementById('sheruImg');
+      const badge = document.getElementById('sheruTierBadge');
+      if (img && img.getAttribute('src') !== active.src) {
+        img.setAttribute('src', active.src);
+      }
+      if (badge) badge.textContent = active.label;
+    }
+
     (function () {
       const STORAGE_KEY = 'tradex_arena_tma_state_v2';
       const MAX_ENERGY = 1000;
@@ -523,7 +585,7 @@
           reward: 2000,
           minSeconds: 10,
           verifyMode: 'native_bot_api',
-          chatId: '-100XXXXXXXXXX', // پرائیویٹ گروپ کا اصلی -100 ID بعد میں ڈالیں
+          chatId: '-100XXXXXXXXXX',
           url: 'https://t.me/+Uv0Gnl9cTYM4MTI0',
           verifyLabel: 'I joined the Telegram Chat',
         },
@@ -578,7 +640,6 @@
       state.taskLogs = state.taskLogs || [];
       let isFlipped = false;
 
-      // Web Audio API "tick" sound on coin tap
       let audioCtx = null;
       function playTapTick() {
         try {
@@ -690,6 +751,8 @@
           ? 'Claimed today • 7-Day Streak'
           : `Claim Day ${nextDay} reward • 7-Day Streak`;
         document.getElementById('streak-banner-pill').textContent = state.streakClaimedToday ? 'DONE' : 'CLAIM';
+
+        updateSheruByBalance(state.balance);
       }
 
       function renderQuiz() {
